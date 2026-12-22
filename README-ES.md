@@ -89,7 +89,7 @@ SECRET_KEY=tu_clave_segura_aqui
 PUBLIC_URL=https://lince.example.com
 
 # Opcional: si no quieres usar la etiqueta latest, define la versión a usar
-# LINCE_VERSION=v4.0.6
+# LINCE_VERSION=v4.0.x
 ```
 
 Genera una clave segura con:
@@ -103,7 +103,7 @@ services:
   Lince:
     container_name: Lince
     image: netosvaltools/lince:latest
-    #image: netosvaltools/lince:${LINCE_VERSION:-v4.0.5}
+    #image: netosvaltools/lince:${LINCE_VERSION:-v4.0.x}
     environment:
       SECRET_KEY: ${SECRET_KEY}
       PUBLIC_URL: ${PUBLIC_URL}
