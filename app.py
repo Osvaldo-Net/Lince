@@ -16,7 +16,10 @@ DEFAULT_SESSION   = 8 * 3600
 
 CACHE_RESULTADO   = []
 _cache_lock       = threading.Lock()
+_escaneo_lock     = threading.Lock()
 _estado_anterior  = {}
+_ausencias        = {}
+ESCANEOS_PARA_DESCONECTAR = 2
 _intervalo_actual = CACHE_INTERVALO
 
 # ── SSO / OIDC (self-hosted: Authentik, Keycloak, Authelia, etc.) ────────────
@@ -618,18 +621,27 @@ def obtener_confiables_con_nombre():
 # ── Historial ────────────────────────────────────────────────────────────────
 def guardar_historial(dispositivos, ahora):
     global _estado_anterior
-    macs_actuales   = {d["mac"] for d in dispositivos}
-    macs_anteriores = set(_estado_anterior.keys())
-    nuevos        = macs_actuales - macs_anteriores
-    desconectados = macs_anteriores - macs_actuales
-    registros = []
-    for d in dispositivos:
-        if d["mac"] in nuevos:
-            registros.append({**d, "evento": "conectado", "ahora": ahora})
-    for mac in desconectados:
-        d = _estado_anterior[mac]
-        registros.append({**d, "evento": "desconectado", "ahora": ahora})
-    _estado_anterior = {d["mac"]: d for d in dispositivos}
+    actuales = {d["mac"]: d for d in dispositivos}
+    registros = [
+        {**d, "evento": "conectado", "ahora": ahora}
+        for mac, d in actuales.items() if mac not in _estado_anterior
+    ]
+    estado = dict(actuales)
+    # Un dispositivo solo se da por desconectado tras faltar en varios
+    # escaneos seguidos: un único fallo de nmap/ARP es habitual.
+    for mac, d in _estado_anterior.items():
+        if mac in actuales:
+            _ausencias.pop(mac, None)
+            continue
+        _ausencias[mac] = _ausencias.get(mac, 0) + 1
+        if _ausencias[mac] >= ESCANEOS_PARA_DESCONECTAR:
+            registros.append({**d, "evento": "desconectado", "ahora": ahora})
+            del _ausencias[mac]
+        else:
+            estado[mac] = d
+    for mac in actuales:
+        _ausencias.pop(mac, None)
+    _estado_anterior = estado
     if not registros:
         return
     db = get_db()
@@ -676,17 +688,17 @@ def escanear_red():
         ).decode()
     except subprocess.TimeoutExpired:
         logging.getLogger("accesos").warning("nmap timeout en escaneo de red")
-        return []
+        return None
     except Exception as e:
         logging.getLogger("accesos").error("Error en nmap: %s", str(e))
-        return []
+        return None
 
     ips_vivas  = [l.split()[-1] for l in salida.splitlines() if "Nmap scan report for" in l]
     arp_table  = {}
     try:
         salida_arp = subprocess.check_output(["ip", "neigh", "show"]).decode()
         for linea in salida_arp.splitlines():
-            if not any(s in linea.upper() for s in ["REACHABLE", "STALE"]):
+            if not any(s in linea.upper() for s in ["REACHABLE", "STALE", "DELAY", "PROBE", "PERMANENT"]):
                 continue
             m = re.match(r"(\d+\.\d+\.\d+\.\d+)\s+dev\s+\S+\s+lladdr\s+([\da-f:]{17})", linea, re.I)
             if m:
@@ -712,33 +724,47 @@ def escanear_red():
                 notificado = reg["notificado"]
                 guardar_deteccion(mac, count, notificado, ahora)
                 if count >= 3 and not notificado:
-                    enviar_telegram(mac, ip, fab)
-                    guardar_deteccion(mac, count, True, ahora)
+                    if enviar_telegram(mac, ip, fab):
+                        guardar_deteccion(mac, count, True, ahora)
 
-    threading.Thread(target=guardar_historial, args=(dispositivos, ahora), daemon=True).start()
+    try:
+        guardar_historial(dispositivos, ahora)
+    except Exception as e:
+        logging.getLogger("accesos").error("Error guardando historial: %s", str(e))
     return dispositivos
 
 def enviar_telegram(mac, ip, fab):
+    """Devuelve False solo si el envío falló y conviene reintentar."""
     token, chat = get_telegram_config()
     if not token or not chat:
-        return
-    idioma   = get_idioma_alertas()
-    template = ALERT_TEMPLATES[idioma]
+        return True
+    template = ALERT_TEMPLATES[get_idioma_alertas()]
     msg      = template.format(ip=ip, mac=mac, fab=fab)
     try:
-        requests.post(
+        resp = requests.post(
             f"https://api.telegram.org/bot{token}/sendMessage",
             data={"chat_id": chat, "text": msg},
             timeout=5
         )
-    except Exception:
-        pass
+        if resp.json().get("ok"):
+            return True
+        motivo = f"HTTP {resp.status_code}"
+    except Exception as e:
+        # Solo el tipo: el texto de la excepción incluye la URL con el token.
+        motivo = type(e).__name__
+    logging.getLogger("accesos").warning("Alerta de Telegram no enviada (%s), se reintentará", motivo)
+    return False
 
 def actualizar_cache():
+    """Escanea la red. Devuelve False si falló (se conserva el último resultado)."""
     global CACHE_RESULTADO
-    resultado = escanear_red()
-    with _cache_lock:
-        CACHE_RESULTADO = resultado
+    with _escaneo_lock:   # evita dos escaneos a la vez (automático y manual)
+        resultado = escanear_red()
+        if resultado is None:
+            return False
+        with _cache_lock:
+            CACHE_RESULTADO = resultado
+    return True
 
 def actualizar_confiable_cache(mac, confiable):
     """Actualiza solo el flag 'confiable' de un dispositivo ya presente en
