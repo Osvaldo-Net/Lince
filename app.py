@@ -16,7 +16,10 @@ DEFAULT_SESSION   = 8 * 3600
 
 CACHE_RESULTADO   = []
 _cache_lock       = threading.Lock()
+_escaneo_lock     = threading.Lock()
 _estado_anterior  = {}
+_ausencias        = {}
+ESCANEOS_PARA_DESCONECTAR = 2
 _intervalo_actual = CACHE_INTERVALO
 
 # ── SSO / OIDC (self-hosted: Authentik, Keycloak, Authelia, etc.) ────────────
@@ -35,7 +38,15 @@ OIDC_ENABLED       = bool(OIDC_ISSUER and OIDC_CLIENT_ID and OIDC_CLIENT_SECRET)
 # Si es True, un usuario que llega por SSO y no existe aún en la tabla
 # `usuarios` se crea automáticamente (típico en un homelab de un solo admin).
 # Si es False, debe existir previamente un usuario con ese correo.
-OIDC_AUTO_CREATE   = os.environ.get("OIDC_AUTO_CREATE", "true").lower() == "true"
+# Correos autorizados a entrar por SSO, separados por comas. Vacío = sin filtro.
+OIDC_ALLOWED_EMAILS = {
+    c.strip().lower() for c in os.environ.get("OIDC_ALLOWED_EMAILS", "").split(",") if c.strip()
+}
+# Sin definir (o vacío, como lo entrega docker compose): solo se crean cuentas
+# automáticamente si hay una lista de correos que limite quién puede entrar.
+OIDC_AUTO_CREATE   = (
+    os.environ.get("OIDC_AUTO_CREATE") or ("true" if OIDC_ALLOWED_EMAILS else "false")
+).strip().lower() == "true"
 # FIX: dominio público explícito para armar el redirect_uri del callback.
 # Más confiable que depender de que el reverse proxy reenvíe X-Forwarded-*
 # correctamente. Ejemplo: https://lince.netosval.site (sin barra al final).
@@ -192,6 +203,11 @@ if OIDC_ENABLED:
         },
     )
     logging.getLogger("accesos").info(f"SSO/OIDC habilitado. Issuer: {OIDC_ISSUER}")
+    if OIDC_AUTO_CREATE and not OIDC_ALLOWED_EMAILS:
+        logging.getLogger("accesos").warning(
+            "OIDC_AUTO_CREATE=true sin OIDC_ALLOWED_EMAILS: cualquier usuario de tu "
+            "proveedor de identidad puede entrar como admin."
+        )
 
 # FIX: crea el usuario admin por defecto con contraseña ALEATORIA (no una
 # fija en el código). La contraseña se imprime una sola vez en la salida
@@ -272,10 +288,23 @@ def verificar_sesion_timeout():
         timeout = get_session_timeout()
         if ahora - ultimo > timeout:
             session.clear()
+            if request.path.startswith("/api/"):
+                return jsonify({"error": "Sesión expirada"}), 401
             return redirect("/login?timeout=1")
-        session["ultimo_acceso"] = ahora
+        # Las consultas automáticas de la página no cuentan como actividad.
+        if not request.headers.get("X-Lince-Auto"):
+            session["ultimo_acceso"] = ahora
         session.permanent = True
         app.permanent_session_lifetime = timedelta(seconds=timeout)
+
+@app.route("/api/sesion")
+def api_sesion():
+    """Segundos que quedan de sesión. Con X-Lince-Auto no la renueva."""
+    if "usuario" not in session:
+        return jsonify({"error": "No autorizado"}), 401
+    timeout = get_session_timeout()
+    restante = timeout - (time.time() - session.get("ultimo_acceso", 0))
+    return jsonify({"restante": max(0, int(restante)), "total": timeout})
 
 # ── Cambio obligatorio de credenciales ───────────────────────────────────────
 def cambio_credenciales_pendiente():
@@ -426,6 +455,10 @@ def login_sso_callback():
         # FIX: loguear qué claims sí llegaron, para saber de un vistazo si es
         # un tema de scopes/claims_policy en el IdP o de datos del usuario.
         registrar_log(f"SSO: el proveedor no devolvió email. Claims recibidos: {list(userinfo.keys())}")
+        return redirect("/login?error=1")
+
+    if OIDC_ALLOWED_EMAILS and email not in OIDC_ALLOWED_EMAILS:
+        registrar_log(f"SSO: correo no autorizado: {email}")
         return redirect("/login?error=1")
 
     try:
@@ -603,18 +636,27 @@ def obtener_confiables_con_nombre():
 # ── Historial ────────────────────────────────────────────────────────────────
 def guardar_historial(dispositivos, ahora):
     global _estado_anterior
-    macs_actuales   = {d["mac"] for d in dispositivos}
-    macs_anteriores = set(_estado_anterior.keys())
-    nuevos        = macs_actuales - macs_anteriores
-    desconectados = macs_anteriores - macs_actuales
-    registros = []
-    for d in dispositivos:
-        if d["mac"] in nuevos:
-            registros.append({**d, "evento": "conectado", "ahora": ahora})
-    for mac in desconectados:
-        d = _estado_anterior[mac]
-        registros.append({**d, "evento": "desconectado", "ahora": ahora})
-    _estado_anterior = {d["mac"]: d for d in dispositivos}
+    actuales = {d["mac"]: d for d in dispositivos}
+    registros = [
+        {**d, "evento": "conectado", "ahora": ahora}
+        for mac, d in actuales.items() if mac not in _estado_anterior
+    ]
+    estado = dict(actuales)
+    # Un dispositivo solo se da por desconectado tras faltar en varios
+    # escaneos seguidos: un único fallo de nmap/ARP es habitual.
+    for mac, d in _estado_anterior.items():
+        if mac in actuales:
+            _ausencias.pop(mac, None)
+            continue
+        _ausencias[mac] = _ausencias.get(mac, 0) + 1
+        if _ausencias[mac] >= ESCANEOS_PARA_DESCONECTAR:
+            registros.append({**d, "evento": "desconectado", "ahora": ahora})
+            del _ausencias[mac]
+        else:
+            estado[mac] = d
+    for mac in actuales:
+        _ausencias.pop(mac, None)
+    _estado_anterior = estado
     if not registros:
         return
     db = get_db()
@@ -661,17 +703,17 @@ def escanear_red():
         ).decode()
     except subprocess.TimeoutExpired:
         logging.getLogger("accesos").warning("nmap timeout en escaneo de red")
-        return []
+        return None
     except Exception as e:
         logging.getLogger("accesos").error("Error en nmap: %s", str(e))
-        return []
+        return None
 
     ips_vivas  = [l.split()[-1] for l in salida.splitlines() if "Nmap scan report for" in l]
     arp_table  = {}
     try:
         salida_arp = subprocess.check_output(["ip", "neigh", "show"]).decode()
         for linea in salida_arp.splitlines():
-            if not any(s in linea.upper() for s in ["REACHABLE", "STALE"]):
+            if not any(s in linea.upper() for s in ["REACHABLE", "STALE", "DELAY", "PROBE", "PERMANENT"]):
                 continue
             m = re.match(r"(\d+\.\d+\.\d+\.\d+)\s+dev\s+\S+\s+lladdr\s+([\da-f:]{17})", linea, re.I)
             if m:
@@ -697,33 +739,47 @@ def escanear_red():
                 notificado = reg["notificado"]
                 guardar_deteccion(mac, count, notificado, ahora)
                 if count >= 3 and not notificado:
-                    enviar_telegram(mac, ip, fab)
-                    guardar_deteccion(mac, count, True, ahora)
+                    if enviar_telegram(mac, ip, fab):
+                        guardar_deteccion(mac, count, True, ahora)
 
-    threading.Thread(target=guardar_historial, args=(dispositivos, ahora), daemon=True).start()
+    try:
+        guardar_historial(dispositivos, ahora)
+    except Exception as e:
+        logging.getLogger("accesos").error("Error guardando historial: %s", str(e))
     return dispositivos
 
 def enviar_telegram(mac, ip, fab):
+    """Devuelve False solo si el envío falló y conviene reintentar."""
     token, chat = get_telegram_config()
     if not token or not chat:
-        return
-    idioma   = get_idioma_alertas()
-    template = ALERT_TEMPLATES[idioma]
+        return True
+    template = ALERT_TEMPLATES[get_idioma_alertas()]
     msg      = template.format(ip=ip, mac=mac, fab=fab)
     try:
-        requests.post(
+        resp = requests.post(
             f"https://api.telegram.org/bot{token}/sendMessage",
             data={"chat_id": chat, "text": msg},
             timeout=5
         )
-    except Exception:
-        pass
+        if resp.json().get("ok"):
+            return True
+        motivo = f"HTTP {resp.status_code}"
+    except Exception as e:
+        # Solo el tipo: el texto de la excepción incluye la URL con el token.
+        motivo = type(e).__name__
+    logging.getLogger("accesos").warning("Alerta de Telegram no enviada (%s), se reintentará", motivo)
+    return False
 
 def actualizar_cache():
+    """Escanea la red. Devuelve False si falló (se conserva el último resultado)."""
     global CACHE_RESULTADO
-    resultado = escanear_red()
-    with _cache_lock:
-        CACHE_RESULTADO = resultado
+    with _escaneo_lock:   # evita dos escaneos a la vez (automático y manual)
+        resultado = escanear_red()
+        if resultado is None:
+            return False
+        with _cache_lock:
+            CACHE_RESULTADO = resultado
+    return True
 
 def actualizar_confiable_cache(mac, confiable):
     """Actualiza solo el flag 'confiable' de un dispositivo ya presente en
@@ -763,6 +819,16 @@ def index():
 def api_scan():
     if 'usuario' not in session:
         return jsonify({"error": "No autorizado"}), 401
+    with _cache_lock:
+        return jsonify(list(CACHE_RESULTADO))
+
+@app.route('/api/scan', methods=['POST'])
+@limiter.limit("6 per minute")   # lanza nmap, puede tardar
+def api_scan_ahora():
+    if 'usuario' not in session:
+        return jsonify({"error": "No autorizado"}), 401
+    if not actualizar_cache():
+        return jsonify({"error": "No se pudo escanear la red"}), 502
     with _cache_lock:
         return jsonify(list(CACHE_RESULTADO))
 

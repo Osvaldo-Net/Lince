@@ -99,6 +99,7 @@ services:
       SECRET_KEY: ${SECRET_KEY}
       PUBLIC_URL: ${PUBLIC_URL}
       TRUSTED_PROXIES: ${TRUSTED_PROXIES}
+      OIDC_ALLOWED_EMAILS: ${OIDC_ALLOWED_EMAILS}
     volumes:
       - /etc/localtime:/etc/localtime:ro
       - ./data:/app/data
@@ -179,7 +180,8 @@ docker compose up -d
 | `OIDC_ISSUER` | URL of your OIDC provider (issuer) | Only for SSO |
 | `OIDC_CLIENT_ID` | Client ID registered with your OIDC provider | Only for SSO |
 | `OIDC_CLIENT_SECRET` | Client secret registered with your OIDC provider | Only for SSO |
-| `OIDC_AUTO_CREATE` | Automatically create a user on first SSO login (`true`/`false`) | No |
+| `OIDC_ALLOWED_EMAILS` | Comma-separated emails allowed to sign in with SSO. Empty = anyone your identity provider authenticates | Recommended with SSO |
+| `OIDC_AUTO_CREATE` | Create a user on first SSO login (`true`/`false`). Default: `true` if `OIDC_ALLOWED_EMAILS` is set, otherwise `false` | No |
 | `DISABLE_LOCAL_LOGIN` | Disable local (email/password) login, only allow SSO (`true`/`false`) | No |
 
 ---
