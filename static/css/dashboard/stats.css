@@ -1,0 +1,9 @@
+.stat-box { padding:18px 20px 16px; }
+.stat-num {
+  font-size:34px; line-height:1; font-weight:500; letter-spacing:-.03em;
+  color:#1e293b; font-variant-numeric:tabular-nums;
+}
+.dark .stat-num { color:#f1f5f9; }
+.stat-line { display:block; height:2px; border-radius:2px; margin-top:22px; opacity:.55; }
+.stat-title { font-size:14px; font-weight:500; margin-top:10px; }
+.stat-desc  { font-size:12px; color:#94a3b8; margin-top:2px; }

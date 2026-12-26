@@ -1,0 +1,13 @@
+<!-- Selector de idioma -->
+<div class="absolute top-5 right-6 z-20">
+  <button id="langBtn" type="button" class="lang-btn" aria-haspopup="true" aria-label="Idioma / Language">
+    <span id="langFlag" class="fi fi-es rounded-sm flex-shrink-0" style="width:18px;height:13px"></span>
+    <span id="langLabel">Español</span>
+    <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 opacity-60" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+  </button>
+  <div id="langMenu" class="lang-menu hidden">
+    <button type="button" onclick="setLang('es')" class="lang-item"><span class="fi fi-es rounded-sm" style="width:18px;height:13px"></span> Español</button>
+    <button type="button" onclick="setLang('en')" class="lang-item"><span class="fi fi-us rounded-sm" style="width:18px;height:13px"></span> English</button>
+    <button type="button" onclick="setLang('fr')" class="lang-item"><span class="fi fi-fr rounded-sm" style="width:18px;height:13px"></span> Français</button>
+  </div>
+</div>

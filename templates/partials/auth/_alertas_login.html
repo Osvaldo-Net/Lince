@@ -1,0 +1,18 @@
+<!-- Alertas -->
+{% if error %}
+<div role="alert" class="mb-5 flex items-start gap-2 pl-3 pr-3 py-2.5 rounded-md text-rose-700 dark:text-rose-400 bg-rose-50 dark:bg-rose-500/10 border-l-2 border-rose-500" style="font-size:13px">
+  <span data-i18n="loginErrorCredentials" class="font-medium">Usuario o contraseña incorrectos</span>
+</div>
+{% endif %}
+
+{% if sso_error %}
+<div role="alert" class="mb-5 flex items-start gap-2 pl-3 pr-3 py-2.5 rounded-md text-rose-700 dark:text-rose-400 bg-rose-50 dark:bg-rose-500/10 border-l-2 border-rose-500" style="font-size:13px">
+  <span data-i18n="loginErrorSSO" class="font-medium">No se pudo iniciar sesión con SSO. Intenta de nuevo.</span>
+</div>
+{% endif %}
+
+{% if timeout %}
+<div role="alert" class="mb-5 flex items-start gap-2 pl-3 pr-3 py-2.5 rounded-md text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-500/10 border-l-2 border-amber-500" style="font-size:13px">
+  <span data-i18n="sessionExpiredMsg" class="font-medium">Sesión expirada. Vuelve a iniciar sesión.</span>
+</div>
+{% endif %}

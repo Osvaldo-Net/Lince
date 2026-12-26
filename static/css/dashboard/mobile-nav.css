@@ -1,0 +1,12 @@
+.mn-item {
+  display:flex; flex-direction:column; align-items:center; gap:3px; padding:6px 12px;
+  color:#64748b; transition:color .15s; min-width:56px;
+}
+.mn-item svg { width:20px; height:20px; }
+.mn-item span { font-size:11px; font-weight:500; }
+.mn-item:active, .mn-item:hover { color:#0a0e14; }
+.mn-primary { color:#2563EB; }
+.mn-primary:active, .mn-primary:hover { color:#1D4ED8; }
+.dark .mn-item { color:#94a3b8; }
+.dark .mn-item:active, .dark .mn-item:hover { color:#f1f5f9; }
+.dark .mn-primary { color:#60A5FA; }

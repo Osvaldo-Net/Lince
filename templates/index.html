@@ -1,86 +1,14 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="csrf-token" content="{{ csrf_token() }}" />
-  <title>Lince</title>
-  <link rel="icon" type="image/x-icon" href="{{ url_for('static', filename='favicon.png') }}" />
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flag-icons/css/flag-icons.min.css">
+{% extends "base.html" %}
 
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@500;600;700&display=swap" rel="stylesheet" />
+{% block iconos %}<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flag-icons/css/flag-icons.min.css">{% endblock %}
 
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      darkMode: "class",
-      theme: {
-        extend: {
-          colors: {
-            dark1: "#0b0d12", dark2: "#11141b", dark3: "#1a1e28",
-            brand: {
-              50: "#EFF6FF", 100: "#DBEAFE", 400: "#3B82F6",
-              500: "#2563EB", 600: "#1D4ED8", 700: "#1E40AF"
-            }
-          },
-          fontFamily: {
-            sans: ["Inter", "system-ui", "sans-serif"],
-            display: ["Inter Tight", "Inter", "system-ui", "sans-serif"]
-          }
-        }
-      }
-    };
-  </script>
+{% block head %}
+  <script src="{{ url_for('static', filename='js/tailwind/dashboard.js') }}"></script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard/base.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard/componentes.css') }}">
+{% endblock %}
 
-  <style>
-    body, h1, h2, h3, h4, h5, h6 { color:#0a0e14; }
-    .dark body, .dark h1, .dark h2, .dark h3, .dark h4, .dark h5, .dark h6 { color:#f8fafc; }
-    .text-slate-800 { color:#0a0e14 !important; }
-    .dark .text-slate-800 { color:#f1f5f9 !important; }
-    .dark .text-slate-200 { color:#f1f5f9 !important; }
-
-    /* Iconos de línea fina */
-    svg.lucide { stroke-width:1.5; }
-
-    /* Tarjeta plana: solo borde, sin sombra */
-    .card {
-      background:#fff;
-      border:1px solid #e5e7eb;
-      border-radius:14px;
-    }
-    .dark .card { background:#11141b; border-color:#232838; }
-
-    /* Alertas apagadas */
-    .alert-box {
-      display:flex; align-items:flex-start; gap:10px;
-      padding:12px 14px; border-radius:10px;
-      border:1px solid transparent; font-size:13px;
-    }
-    .alert-error   { background:#fdf4f5; border-color:#f3d9dd; color:#9f3a4a; }
-    .alert-warning { background:#fcf9f2; border-color:#efe3c6; color:#8a6a1f; }
-    .alert-success { background:#f3f8f5; border-color:#d5e7dc; color:#2f6b4a; }
-    .alert-box .alert-title { font-weight:600; }
-    .dark .alert-error   { background:rgba(244,63,94,.07);  border-color:rgba(244,63,94,.18);  color:#fda4af; }
-    .dark .alert-warning { background:rgba(251,191,36,.07); border-color:rgba(251,191,36,.18); color:#fcd34d; }
-    .dark .alert-success { background:rgba(74,222,128,.07); border-color:rgba(74,222,128,.18); color:#86efac; }
-
-    /* Toasts */
-    .toast-panel {
-      background:#fff; border:1px solid #e5e7eb; border-radius:12px;
-      box-shadow:0 8px 24px -10px rgba(15,23,42,.18);
-    }
-    .dark .toast-panel { background:#161a24; border-color:#262b38; }
-    .toast-btn-primary {
-      background:#2563EB; color:#fff; font-weight:600; border-radius:8px;
-      padding:6px 14px; font-size:12px; transition:background-color .15s;
-    }
-    .toast-btn-primary:hover { background:#1D4ED8; }
-  </style>
-
-  {% include "partials/_head_config.html" %}
-</head>
+{% block body %}
 <body
   class="bg-white text-slate-800 font-sans antialiased dark:bg-dark1 dark:text-slate-200"
   data-session="{{ session_timeout }}"
@@ -116,20 +44,18 @@
   <div id="notificacion" class="fixed bottom-20 sm:bottom-5 right-5 hidden px-4 py-3 rounded-xl shadow-xl border text-xs font-medium z-[70] max-w-xs w-full transition-all duration-300"></div>
 
   <script src="{{ url_for('static', filename='js/i18n.js') }}"></script>
-  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
-  <script src="{{ url_for('static', filename='js/panel.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/comun.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/interfaz.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/notificaciones.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/dispositivos/confiables.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/dispositivos/tabla.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/dispositivos/puertos.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/sesion.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/paneles.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/estadisticas.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/perfil.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/historial.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/configuracion.js') }}"></script>
   <script src="https://unpkg.com/lucide@latest" defer></script>
-  <script>
-    document.addEventListener("DOMContentLoaded", () => {
-      const syncMobileIcons = () => {
-        const dark = document.documentElement.classList.contains("dark");
-        document.getElementById("icono-luna-m")?.classList.toggle("hidden", dark);
-        document.getElementById("icono-sol-m")?.classList.toggle("hidden", !dark);
-      };
-      syncMobileIcons();
-      const orig = window.toggleDarkMode;
-      if (orig) window.toggleDarkMode = () => { orig(); syncMobileIcons(); };
-    });
-  </script>
 </body>
-</html>
+{% endblock %}
