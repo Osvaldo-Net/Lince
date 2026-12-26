@@ -7,7 +7,7 @@ from flask_talisman import Talisman
 from werkzeug.middleware.proxy_fix import ProxyFix
 from datetime import datetime, timedelta
 from logging.handlers import RotatingFileHandler
-import subprocess, re, os, socket, threading, time, requests, logging, secrets
+import subprocess, re, os, socket, threading, time, requests, logging, secrets, ipaddress
 from db import get_db
 
 CACHE_INTERVALO   = 120
@@ -75,11 +75,32 @@ TEST_MESSAGES = {
 # ── App ──────────────────────────────────────────────────────────────────────
 app = Flask(__name__)
 
-# FIX: confiar en los headers X-Forwarded-* del reverse proxy (Zoraxy),
-# para que url_for(..., _external=True) arme URLs con el dominio/esquema
-# reales en vez de "localhost". Esto es un respaldo; si defines PUBLIC_URL
-# explícitamente, esa variable tiene prioridad y no depende de esto.
-app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1, x_prefix=1)
+# Los headers X-Forwarded-* solo se aceptan si la conexión viene de un proxy
+# de confianza. Si no, cualquiera que llegue directo al puerto 5555 podría
+# falsificar su IP (X-Forwarded-For) y saltarse el límite de intentos de login.
+# TRUSTED_PROXIES: IPs o redes CIDR separadas por comas.
+PROXIES_CONFIABLES = [
+    ipaddress.ip_network(p.strip(), strict=False)
+    for p in (os.environ.get("TRUSTED_PROXIES") or "127.0.0.1,::1").split(",")
+    if p.strip()
+]
+
+class ProxyConfiable:
+    """Aplica ProxyFix solo a las peticiones de un proxy de confianza."""
+    def __init__(self, wsgi_app, redes):
+        self.directo = wsgi_app
+        self.proxy   = ProxyFix(wsgi_app, x_for=1, x_proto=1, x_host=1, x_prefix=1)
+        self.redes   = redes
+
+    def __call__(self, environ, start_response):
+        try:
+            ip = ipaddress.ip_address(environ.get("REMOTE_ADDR", ""))
+        except ValueError:
+            return self.directo(environ, start_response)
+        destino = self.proxy if any(ip in red for red in self.redes) else self.directo
+        return destino(environ, start_response)
+
+app.wsgi_app = ProxyConfiable(app.wsgi_app, PROXIES_CONFIABLES)
 
 # FIX #1: SECRET_KEY sin fallback débil — falla explícitamente si no está definida
 secret = os.environ.get("SECRET_KEY")
@@ -256,6 +277,27 @@ def verificar_sesion_timeout():
         session.permanent = True
         app.permanent_session_lifetime = timedelta(seconds=timeout)
 
+# ── Cambio obligatorio de credenciales ───────────────────────────────────────
+def cambio_credenciales_pendiente():
+    """True si la sesión local todavía usa la contraseña temporal."""
+    return (
+        "usuario" in session
+        and session.get("auth_method") != "sso"
+        and debe_cambiar_credenciales(session["usuario"])
+    )
+
+@app.before_request
+def exigir_cambio_credenciales():
+    # /api/idioma se permite porque la pantalla de cambio tiene selector de idioma.
+    permitidas = ("/cambiar-credenciales", "/logout", "/login", "/api/idioma")
+    if request.path in permitidas or request.path.startswith(("/static/", "/login/")):
+        return
+    if not cambio_credenciales_pendiente():
+        return
+    if request.path.startswith("/api/"):
+        return jsonify({"error": "Debes cambiar tus credenciales"}), 403
+    return redirect("/cambiar-credenciales")
+
 # ── Auth ─────────────────────────────────────────────────────────────────────
 @app.route("/logout")
 def logout():
@@ -421,6 +463,11 @@ def login_sso_callback():
 def cambiar_credenciales():
     if "usuario" not in session:
         return redirect("/login")
+    # Esta pantalla no pide la contraseña actual, así que solo sirve para el
+    # cambio obligatorio inicial. Los demás cambios van por el panel de perfil
+    # (/api/cambiar-credenciales), que sí la exige.
+    if not cambio_credenciales_pendiente():
+        return redirect("/")
     if request.method == "POST":
         nuevo_usuario = request.form["nuevo_usuario"].strip().lower()
         nueva         = request.form["nueva_contrasena"]
