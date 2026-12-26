@@ -35,7 +35,13 @@ OIDC_ENABLED       = bool(OIDC_ISSUER and OIDC_CLIENT_ID and OIDC_CLIENT_SECRET)
 # Si es True, un usuario que llega por SSO y no existe aún en la tabla
 # `usuarios` se crea automáticamente (típico en un homelab de un solo admin).
 # Si es False, debe existir previamente un usuario con ese correo.
-OIDC_AUTO_CREATE   = os.environ.get("OIDC_AUTO_CREATE", "true").lower() == "true"
+# `or`: docker compose entrega la variable vacía si no está definida.
+OIDC_AUTO_CREATE   = (os.environ.get("OIDC_AUTO_CREATE") or "true").strip().lower() == "true"
+# Correos autorizados a entrar por SSO, separados por comas. Vacío = cualquiera
+# que el proveedor de identidad autentique.
+OIDC_ALLOWED_EMAILS = {
+    c.strip().lower() for c in os.environ.get("OIDC_ALLOWED_EMAILS", "").split(",") if c.strip()
+}
 # FIX: dominio público explícito para armar el redirect_uri del callback.
 # Más confiable que depender de que el reverse proxy reenvíe X-Forwarded-*
 # correctamente. Ejemplo: https://lince.netosval.site (sin barra al final).
@@ -192,6 +198,11 @@ if OIDC_ENABLED:
         },
     )
     logging.getLogger("accesos").info(f"SSO/OIDC habilitado. Issuer: {OIDC_ISSUER}")
+    if not OIDC_ALLOWED_EMAILS:
+        logging.getLogger("accesos").warning(
+            "OIDC_ALLOWED_EMAILS está vacío: cualquier usuario de tu proveedor "
+            "de identidad puede entrar como admin."
+        )
 
 # FIX: crea el usuario admin por defecto con contraseña ALEATORIA (no una
 # fija en el código). La contraseña se imprime una sola vez en la salida
@@ -426,6 +437,10 @@ def login_sso_callback():
         # FIX: loguear qué claims sí llegaron, para saber de un vistazo si es
         # un tema de scopes/claims_policy en el IdP o de datos del usuario.
         registrar_log(f"SSO: el proveedor no devolvió email. Claims recibidos: {list(userinfo.keys())}")
+        return redirect("/login?error=1")
+
+    if OIDC_ALLOWED_EMAILS and email not in OIDC_ALLOWED_EMAILS:
+        registrar_log(f"SSO: correo no autorizado: {email}")
         return redirect("/login?error=1")
 
     try:

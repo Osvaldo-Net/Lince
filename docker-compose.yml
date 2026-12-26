@@ -13,6 +13,7 @@ services:
       OIDC_AUTO_CREATE: ${OIDC_AUTO_CREATE}
       PUBLIC_URL: ${PUBLIC_URL}
       TRUSTED_PROXIES: ${TRUSTED_PROXIES}
+      OIDC_ALLOWED_EMAILS: ${OIDC_ALLOWED_EMAILS}
       DISABLE_LOCAL_LOGIN: ${DISABLE_LOCAL_LOGIN}
     volumes:
       - /etc/localtime:/etc/localtime:ro
