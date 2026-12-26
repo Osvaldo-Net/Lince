@@ -98,6 +98,7 @@ services:
     environment:
       SECRET_KEY: ${SECRET_KEY}
       PUBLIC_URL: ${PUBLIC_URL}
+      TRUSTED_PROXIES: ${TRUSTED_PROXIES}
     volumes:
       - /etc/localtime:/etc/localtime:ro
       - ./data:/app/data
@@ -126,6 +127,8 @@ https://lince.example.com
 > ⚠️ **A reverse proxy with HTTPS is required.** Lince sets its session cookie with the `Secure` flag, so browsers will refuse to store it over plain HTTP (`http://<server-IP>:5555`). If you try, login will succeed but you'll be sent back to the login page in a loop. The only exception is `http://localhost:5555`, which browsers treat as a secure context.
 >
 > Your reverse proxy must forward the `X-Forwarded-Proto` and `X-Forwarded-Host` headers (see the [Nginx example](#nginx-reverse-proxy-example) below).
+>
+> If the proxy is not on the same host (or connects through the LAN IP), set `TRUSTED_PROXIES` to the IP it connects from, e.g. `TRUSTED_PROXIES=192.168.1.10`.
 
 **First-time setup: random admin password:**
 
@@ -172,6 +175,7 @@ docker compose up -d
 |---|---|---|
 | `SECRET_KEY` | Secret key for session encryption | ✅ Yes |
 | `PUBLIC_URL` | Public HTTPS URL of your Lince instance (e.g. `https://lince.example.com`), used to build the correct redirect URL | Recommended (required for SSO) |
+| `TRUSTED_PROXIES` | Comma-separated IPs or CIDR networks of your reverse proxy. `X-Forwarded-*` headers are only accepted from them. Default: `127.0.0.1,::1` | If the proxy uses another IP |
 | `OIDC_ISSUER` | URL of your OIDC provider (issuer) | Only for SSO |
 | `OIDC_CLIENT_ID` | Client ID registered with your OIDC provider | Only for SSO |
 | `OIDC_CLIENT_SECRET` | Client secret registered with your OIDC provider | Only for SSO |
