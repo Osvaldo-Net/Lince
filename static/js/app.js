@@ -136,68 +136,51 @@ document.addEventListener("DOMContentLoaded", () => {
     const mac = $("input-mac").value.trim();
     if (!mac) return;
     mostrarNotificacion(`<span class="flex items-center gap-1.5"><i data-lucide="loader-2" class="w-3.5 h-3.5 animate-spin"></i> ${t("adding")}</span>`);
-    try {
-      const data = await postJSON("/api/agregar", { mac });
-      mostrarNotificacion(
-        data.success ? `✓ ${t("success")}` : `✕ ${esc(data.message || t("error"))}`,
-        data.success ? "success" : "error"
-      );
-      if (data.success) {
-        $("input-mac").value = "";
-        const lista = $("lista-macs");
-        if (lista) {
-          const li = document.createElement("li");
-          li.dataset.mac = mac.toLowerCase();
-          li.className = CLASE_LI_CONFIABLE;
-          li.innerHTML = htmlLiConfiable(mac);
-          lista.appendChild(li);
-          if (typeof lucide !== "undefined") lucide.createIcons();
-        }
-      }
-    } catch {
-      mostrarNotificacion(`✕ ${t("connectionError")}`, "error");
-    }
+    if (await marcarConfiable(mac, true)) $("input-mac").value = "";
   });
 
-  // ── Eliminar MAC ──────────────────────────────────────────────────────────
-  window.eliminarMAC = async mac => {
-    mostrarNotificacion(`<span class="flex items-center gap-1.5"><i data-lucide="loader-2" class="w-3.5 h-3.5 animate-spin"></i> ${t("eliminando")}</span>`);
+  // ── Confiar / quitar confianza (única definición) ────────────────────────
+  const itemConfiable = mac =>
+    $("lista-macs")?.querySelector(`li[data-mac="${esc(mac.toLowerCase())}"]`);
+
+  function agregarALista(mac) {
+    const lista = $("lista-macs");
+    if (!lista || itemConfiable(mac)) return;
+    const li = document.createElement("li");
+    li.dataset.mac = mac.toLowerCase();
+    li.className = CLASE_LI_CONFIABLE;
+    li.innerHTML = htmlLiConfiable(mac);
+    const nombre = document.querySelector(`tr[data-mac="${esc(mac.toLowerCase())}"]`)?.dataset.nombre
+      ? document.querySelector(`tr[data-mac="${esc(mac.toLowerCase())}"] td:nth-child(3) span`)?.textContent
+      : "";
+    if (nombre) li.querySelector(".nombre-confiable").textContent = nombre;
+    lista.appendChild(li);
+    if (typeof lucide !== "undefined") lucide.createIcons();
+  }
+
+  async function refrescarTabla() {
+    const devs = await fetch("/api/scan").then(r => r.json());
+    if (Array.isArray(devs)) actualizarTabla(devs);
+  }
+
+  window.marcarConfiable = async (mac, confiable) => {
     try {
-      const data = await postJSON("/api/eliminar", { mac });
-      mostrarNotificacion(
-        data.success ? `✓ ${t("eliminado")}` : `✕ ${t("connectionError")}`,
-        data.success ? "success" : "error"
-      );
-      if (data.success) {
-        $("lista-macs")?.querySelector(`li[data-mac="${esc(mac.toLowerCase())}"]`)?.remove();
-        const tr = document.querySelector(`tr[data-mac="${esc(mac.toLowerCase())}"]`);
-        if (tr) {
-          tr.dataset.confianza = "no-confiable";
-          const tdConf = tr.querySelector("td:nth-child(5)");
-          if (tdConf) tdConf.innerHTML = `<span class="badge badge-red"><span data-i18n="untrusted">${t("untrusted")}</span></span>`;
-          const tdAct = tr.querySelector("td:nth-child(6)");
-          if (tdAct) tdAct.innerHTML = `<button onclick="marcarConfiable('${esc(mac)}',true,this)" class="btn-action btn-trust"><i data-lucide="shield-check"></i> <span data-i18n="trust_btn">${t("trust_btn")}</span></button>`;
-          if (typeof lucide !== "undefined") lucide.createIcons();
-        }
+      const data = await postJSON(confiable ? "/api/agregar" : "/api/eliminar", { mac });
+      if (!data.success) {
+        mostrarNotificacion(`✕ ${esc(data.message || t("error"))}`, "error");
+        return false;
       }
+      if (confiable) agregarALista(mac); else itemConfiable(mac)?.remove();
+      mostrarNotificacion(`✓ ${t(confiable ? "success" : "eliminado")}`, "success");
+      await refrescarTabla();
+      return true;
     } catch {
       mostrarNotificacion(`✕ ${t("connectionError")}`, "error");
+      return false;
     }
   };
 
-  // ── Marcar confiable / no confiable ──────────────────────────────────────
-  window.marcarConfiable = async (mac, confiable, btn) => {
-    try {
-      const endpoint = confiable ? "/api/agregar" : "/api/eliminar";
-      const data = await postJSON(endpoint, { mac });
-      if (data.success) {
-        const devs = await fetch("/api/scan").then(r => r.json());
-        if (Array.isArray(devs)) actualizarTabla(devs);
-      }
-    } catch {
-      mostrarNotificacion(`✕ ${t("connectionError")}`, "error");
-    }
-  };
+  window.eliminarMAC = mac => marcarConfiable(mac, false);
 
   // ── Editar nombre en tabla principal ──────────────────────────────────────
   const htmlLapiz = `<i data-lucide="pencil" class="w-3.5 h-3.5"></i>`;
@@ -305,20 +288,15 @@ document.addEventListener("DOMContentLoaded", () => {
   setInterval(actualizarHora, 1000);
   actualizarHora();
 
-  // ── Escaneo manual ────────────────────────────────────────────────────────
+  // ── Escaneo manual (lanza nmap en el servidor) ───────────────────────────
   window.escanearAhora = async () => {
     mostrarNotificacion(`<span class="flex items-center gap-1.5"><i data-lucide="loader-2" class="w-3.5 h-3.5 animate-spin"></i> ${t("scanning")}</span>`);
-    const t0 = Date.now();
     try {
-      const data = await fetch("/api/scan").then(r => r.json());
-      const wait = 1200 - (Date.now() - t0);
-      if (wait > 0) await new Promise(r => setTimeout(r, wait));
+      const data = await postJSON("/api/scan", {});
       if (!Array.isArray(data)) throw new Error();
-      mostrarNotificacion(`✓ ${t("scanDone")}`, "success");
       actualizarTabla(data);
+      mostrarNotificacion(`✓ ${t("scanDone")}`, "success");
     } catch {
-      const wait = 1200 - (Date.now() - t0);
-      if (wait > 0) await new Promise(r => setTimeout(r, wait));
       mostrarNotificacion(`✕ ${t("scanError")}`, "error");
     }
   };
@@ -503,7 +481,15 @@ document.addEventListener("DOMContentLoaded", () => {
       const cfg = await fetch("/api/configuracion").then(r => r.json());
       intervalo = (parseInt(cfg.intervalo_monitoreo) || 120) * 1000;
     } catch {}
-    setInterval(() => window.escanearAhora(), intervalo);
+    // Refresco silencioso del último resultado; no renueva la sesión.
+    setInterval(async () => {
+      try {
+        const res = await fetch("/api/scan", { headers: { "X-Lince-Auto": "1" } });
+        if (res.status === 401) { window.location.href = "/login?timeout=1"; return; }
+        const data = await res.json();
+        if (Array.isArray(data)) actualizarTabla(data);
+      } catch {}
+    }, intervalo);
   })();
 
   if (typeof lucide !== "undefined") lucide.createIcons();

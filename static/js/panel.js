@@ -6,8 +6,8 @@
 
 // SESSION_TOTAL is injected by Flask into a data attribute on <body>:
 // <body data-session="{{ session_timeout }}">
-const SESSION_TOTAL = (parseInt(document.body.dataset.session) || 28800) * 1000;
-let sessStart = Date.now(), warnShown = false;
+let sessTotal = (parseInt(document.body.dataset.session) || 28800) * 1000;
+let sessFin = Date.now() + sessTotal, ultimoPing = 0, consultando = false;
 
 // ── CSRF helper (mismo patrón que app.js) ──────────────────────────────────
 function getCsrfToken() {
@@ -25,29 +25,46 @@ function postJSON(url, body) {
 }
 
 // ── Session timer ───────────────────────────────────────────────────────────
+// El servidor manda: auto=true solo consulta, auto=false además la renueva.
+async function sincronizarSesion(auto) {
+  try {
+    const res = await fetch("/api/sesion", auto ? { headers: { "X-Lince-Auto": "1" } } : {});
+    if (res.status === 401) { window.location.href = "/login?timeout=1"; return; }
+    const data = await res.json();
+    sessTotal = data.total * 1000;
+    sessFin   = Date.now() + data.restante * 1000;
+    tickSession();
+  } catch {}
+}
+
 function keepAlive() {
-  fetch("/api/scan").then(() => {
-    sessStart = Date.now(); warnShown = false;
-    document.getElementById("sess-warn")?.classList.add("hidden");
-  });
+  ultimoPing = Date.now();
+  sincronizarSesion(false);
 }
 
 function tickSession() {
-  const remaining = SESSION_TOTAL - (Date.now() - sessStart);
-  if (remaining <= 0) { window.location.href = "/login?timeout=1"; return; }
-  const pct = (remaining / SESSION_TOTAL) * 100;
+  const remaining = sessFin - Date.now();
+  if (remaining <= 0 && !consultando) {
+    // Puede haber actividad en otra pestaña: confirmar antes de salir.
+    consultando = true;
+    sincronizarSesion(true).finally(() => setTimeout(() => { consultando = false; }, 5000));
+  }
+  const pct = Math.max(0, Math.min(100, (remaining / sessTotal) * 100));
   const bar = document.getElementById("sess-bar");
   if (bar) {
     bar.style.width = pct + "%";
     bar.style.background = pct < 10 ? "#e11d48" : pct < 25 ? "#f59e0b" : "";
   }
-  if (remaining < 600000 && !warnShown) {
-    warnShown = true;
-    document.getElementById("sess-warn")?.classList.remove("hidden");
-  }
+  // Aviso en los últimos 10 min (o el último 20 % en sesiones cortas)
+  const aviso = remaining < Math.min(600000, sessTotal * 0.2);
+  document.getElementById("sess-warn")?.classList.toggle("hidden", !aviso);
 }
+
+["pointerdown", "keydown"].forEach(ev => document.addEventListener(ev, () => {
+  if (Date.now() - ultimoPing > 30000) keepAlive();
+}));
 setInterval(tickSession, 1000);
-tickSession();
+sincronizarSesion(true);
 
 // ── Panel helpers ────────────────────────────────────────────────────────────
 const panelOverlay = document.getElementById("panel-overlay");
@@ -211,14 +228,14 @@ function toggleAutoRefresh(on) {
 function iniciarAutoRefreshHistorial() {
   detenerAutoRefreshHistorial();
   if (!document.getElementById("hist-auto")?.checked) return;
-  _histAutoTimer = setInterval(cargarHistorial, 30000);
+  _histAutoTimer = setInterval(() => cargarHistorial(true), 30000);
 }
 
 function detenerAutoRefreshHistorial() {
   if (_histAutoTimer) { clearInterval(_histAutoTimer); _histAutoTimer = null; }
 }
 
-async function cargarHistorial() {
+async function cargarHistorial(auto = false) {
   const mac  = document.getElementById("hist-mac")?.value.trim() || "";
   const cont = document.getElementById("historial-cards");
   const info = document.getElementById("hist-info");
@@ -236,7 +253,7 @@ async function cargarHistorial() {
   if (_histEvento) url += `&evento=${encodeURIComponent(_histEvento)}`;
 
   try {
-    const data = await fetch(url).then(r => r.json());
+    const data = await fetch(url, auto === true ? { headers: { "X-Lince-Auto": "1" } } : {}).then(r => r.json());
     if (!Array.isArray(data) || data.length === 0) {
       cont.innerHTML = `<div class="text-center text-slate-400 py-10 flex flex-col items-center gap-3" style="font-size:13px">
         <i data-lucide="inbox" class="w-6 h-6 opacity-30"></i><span>${t("historyNoData")}</span>
@@ -432,43 +449,3 @@ async function guardarCredenciales() {
     _mostrarMsg(msg, false, `✕ ${t("cfgCredError")}`);
   }
 }
-
-// ── Marcar confiable ─────────────────────────────────────────────────────────────
-// NOTA: app.js también define window.marcarConfiable dentro de DOMContentLoaded
-// y, al ejecutarse después, es la que realmente se usa. Esta versión queda como
-// estaba, solo con el markup actualizado.
-window.marcarConfiable = async (mac, hacerConfiable, btn) => {
-  const endpoint = hacerConfiable ? "/api/agregar" : "/api/eliminar";
-  try {
-    const data = await postJSON(endpoint, { mac });
-    if (!data.success) { mostrarNotificacion(`✕ ${t("connectionError")}`, "error"); return; }
-
-    const tr = btn.closest("tr");
-    if (!tr) return;
-    tr.dataset.confianza = hacerConfiable ? "confiable" : "no-confiable";
-
-    const tdConf = tr.querySelector("td:nth-child(5)");
-    if (tdConf) {
-      tdConf.innerHTML = hacerConfiable
-        ? `<span class="badge badge-green"><span data-i18n="trusted">${t("trusted")}</span></span>`
-        : `<span class="badge badge-red"><span data-i18n="untrusted">${t("untrusted")}</span></span>`;
-    }
-    btn.outerHTML = hacerConfiable
-      ? `<button onclick="marcarConfiable('${esc(mac)}',false,this)" class="btn-action btn-untrust"><i data-lucide="shield-off"></i> <span data-i18n="untrust_btn">${t("untrust_btn")}</span></button>`
-      : `<button onclick="marcarConfiable('${esc(mac)}',true,this)"  class="btn-action btn-trust"><i data-lucide="shield-check"></i> <span data-i18n="trust_btn">${t("trust_btn")}</span></button>`;
-    if (typeof lucide !== "undefined") lucide.createIcons();
-    mostrarNotificacion(hacerConfiable ? `✓ ${t("success")}` : `✓ ${t("eliminado")}`, "success");
-
-    const lista = document.getElementById("lista-macs");
-    if (hacerConfiable && lista) {
-      const li = document.createElement("li");
-      li.dataset.mac = mac.toLowerCase();
-      li.className = CLASE_LI_CONFIABLE;
-      li.innerHTML = htmlLiConfiable(mac);
-      lista.appendChild(li);
-      if (typeof lucide !== "undefined") lucide.createIcons();
-    } else if (!hacerConfiable && lista) {
-      lista.querySelector(`li[data-mac="${esc(mac.toLowerCase())}"]`)?.remove();
-    }
-  } catch { mostrarNotificacion(`✕ ${t("connectionError")}`, "error"); }
-};

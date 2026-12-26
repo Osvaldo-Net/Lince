@@ -286,10 +286,23 @@ def verificar_sesion_timeout():
         timeout = get_session_timeout()
         if ahora - ultimo > timeout:
             session.clear()
+            if request.path.startswith("/api/"):
+                return jsonify({"error": "Sesión expirada"}), 401
             return redirect("/login?timeout=1")
-        session["ultimo_acceso"] = ahora
+        # Las consultas automáticas de la página no cuentan como actividad.
+        if not request.headers.get("X-Lince-Auto"):
+            session["ultimo_acceso"] = ahora
         session.permanent = True
         app.permanent_session_lifetime = timedelta(seconds=timeout)
+
+@app.route("/api/sesion")
+def api_sesion():
+    """Segundos que quedan de sesión. Con X-Lince-Auto no la renueva."""
+    if "usuario" not in session:
+        return jsonify({"error": "No autorizado"}), 401
+    timeout = get_session_timeout()
+    restante = timeout - (time.time() - session.get("ultimo_acceso", 0))
+    return jsonify({"restante": max(0, int(restante)), "total": timeout})
 
 # ── Cambio obligatorio de credenciales ───────────────────────────────────────
 def cambio_credenciales_pendiente():
@@ -804,6 +817,16 @@ def index():
 def api_scan():
     if 'usuario' not in session:
         return jsonify({"error": "No autorizado"}), 401
+    with _cache_lock:
+        return jsonify(list(CACHE_RESULTADO))
+
+@app.route('/api/scan', methods=['POST'])
+@limiter.limit("6 per minute")   # lanza nmap, puede tardar
+def api_scan_ahora():
+    if 'usuario' not in session:
+        return jsonify({"error": "No autorizado"}), 401
+    if not actualizar_cache():
+        return jsonify({"error": "No se pudo escanear la red"}), 502
     with _cache_lock:
         return jsonify(list(CACHE_RESULTADO))
 
