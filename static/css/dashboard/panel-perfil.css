@@ -1,0 +1,16 @@
+.pf-input {
+  width:100%; height:40px; padding:0 12px; border-radius:10px; font-size:14px;
+  background:#fff; border:1px solid #e5e7eb; color:#0a0e14; outline:none;
+  transition:border-color .15s, box-shadow .15s; font-family:"Inter",sans-serif;
+}
+.pf-input::placeholder { color:#94a3b8; }
+.pf-input:focus { border-color:#3B82F6; box-shadow:0 0 0 3px rgba(59,130,246,.15); }
+.dark .pf-input { background:#0b0d12; border-color:#232838; color:#f1f5f9; }
+.pf-label { display:block; font-size:13px; color:#64748b; margin-bottom:6px; }
+.dark .pf-label { color:#94a3b8; }
+.pf-title { font-size:15px; font-weight:600; letter-spacing:-.01em; margin-bottom:14px; }
+.pf-btn {
+  display:inline-flex; align-items:center; gap:7px; height:38px; padding:0 14px; border-radius:10px;
+  font-size:14px; font-weight:600; color:#fff; background:#2563EB; transition:background-color .15s;
+}
+.pf-btn:hover { background:#1D4ED8; }

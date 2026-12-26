@@ -1,0 +1,67 @@
+<form method="POST" action="{{ url_for('acceso.cambiar_credenciales') }}" class="space-y-4">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+  <!-- Correo -->
+  <div>
+    <label for="nuevo_usuario" class="block text-solid mb-1.5 font-semibold" style="font-size:13px" data-i18n="credNewEmail">Nuevo correo</label>
+    <div class="relative">
+      <svg class="field-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+      <input id="nuevo_usuario" type="email" name="nuevo_usuario" data-i18n="loginPlaceholderEmail" placeholder="correo@ejemplo.com" required autofocus autocomplete="email" class="field" />
+    </div>
+  </div>
+
+  <!-- Nueva contraseña -->
+  <div>
+    <label for="nueva" class="block text-solid mb-1.5 font-semibold" style="font-size:13px" data-i18n="credNewPass">Nueva contraseña</label>
+    <div class="relative">
+      <svg class="field-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+      <input id="nueva" type="password" name="nueva_contrasena" placeholder="••••••••" required style="padding-right:38px" autocomplete="new-password" class="field" />
+      <button type="button" onclick="toggleVer('nueva','eye-n','eye-off-n')" aria-label="Mostrar contraseña"
+        class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 transition p-1">
+        <svg id="eye-n" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+        <svg id="eye-off-n" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Requisitos -->
+  <div id="req-box" class="hidden rounded-lg border border-slate-200 dark:border-slate-800/60 px-3.5 py-3 grid grid-cols-2 gap-x-4 gap-y-2">
+    <span data-req="length" class="req-item text-slate-400">
+      <svg class="req-icon w-3.5 h-3.5 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="9"/></svg>
+      <span data-i18n="credReq8">8 caracteres</span>
+    </span>
+    <span data-req="upper" class="req-item text-slate-400">
+      <svg class="req-icon w-3.5 h-3.5 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="9"/></svg>
+      <span data-i18n="credReqUpper">Mayúscula</span>
+    </span>
+    <span data-req="lower" class="req-item text-slate-400">
+      <svg class="req-icon w-3.5 h-3.5 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="9"/></svg>
+      <span data-i18n="credReqLower">Minúscula</span>
+    </span>
+    <span data-req="digit" class="req-item text-slate-400">
+      <svg class="req-icon w-3.5 h-3.5 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="9"/></svg>
+      <span data-i18n="credReqDigit">Número</span>
+    </span>
+    <span data-req="symbol" class="req-item text-slate-400 col-span-2">
+      <svg class="req-icon w-3.5 h-3.5 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="9"/></svg>
+      <span data-i18n="credReqSymbol">Símbolo especial (!@#…)</span>
+    </span>
+  </div>
+
+  <!-- Confirmar -->
+  <div id="confirm-wrap" class="hidden">
+    <label for="confirmar" class="block text-solid mb-1.5 font-semibold" style="font-size:13px" data-i18n="cfgConfirmPass">Confirmar contraseña</label>
+    <div class="relative">
+      <svg class="field-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+      <input id="confirmar" type="password" name="confirmar_contrasena" placeholder="••••••••" style="padding-right:38px" autocomplete="new-password" class="field" />
+      <button type="button" onclick="toggleVer('confirmar','eye-c','eye-off-c')" aria-label="Mostrar contraseña"
+        class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 transition p-1">
+        <svg id="eye-c" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+        <svg id="eye-off-c" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+      </button>
+    </div>
+    <p id="match-msg" class="mt-1.5 hidden" style="font-size:12px"></p>
+  </div>
+
+  <button type="submit" class="btn-main !mt-6" data-i18n="cfgSave">Guardar cambios</button>
+</form>

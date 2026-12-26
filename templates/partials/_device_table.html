@@ -1,37 +1,5 @@
 {# _device_table.html — Lista de dispositivos, estilo plano #}
-<style>
-  /* Se apoyan en las clases existentes (badge, btn-action...) para no romper el JS */
-  #tabla-dispositivos td { padding-top:14px; padding-bottom:14px; font-size:14px; }
-  #tabla-dispositivos tr:hover { background:rgba(15,23,42,.025); }
-  .dark #tabla-dispositivos tr:hover { background:rgba(255,255,255,.03); }
-
-  .dt-head th { padding:12px 20px; font-size:12px; font-weight:500; color:#94a3b8; text-align:left; }
-
-  /* Estado: punto + texto, sin relleno */
-  .card .badge {
-    display:inline-flex; align-items:center; gap:7px; padding:0; border:0;
-    background:transparent !important; font-size:13px; font-weight:500; border-radius:0;
-  }
-  .card .badge::before { content:""; width:7px; height:7px; border-radius:50%; background:currentColor; }
-  .card .badge-green { color:#2563EB !important; }
-  .card .badge-red   { color:#94a3b8 !important; }
-
-  /* Botones fantasma */
-  .card .btn-action {
-    display:inline-flex; align-items:center; gap:6px; height:32px; padding:0 12px;
-    border-radius:8px; font-size:13px; font-weight:500;
-    background:transparent !important; border:1px solid #e5e7eb !important;
-    color:#475569 !important; transition:background-color .15s, border-color .15s;
-  }
-  .card .btn-action:hover { background:#f5f6f8 !important; border-color:#d5dae1 !important; }
-  .card .btn-action svg { width:14px; height:14px; }
-  .card .btn-trust { color:#2563EB !important; }
-  .card .btn-trust:hover { background:#EFF6FF !important; border-color:#BFDBFE !important; }
-  .dark .card .btn-action { border-color:#262b38 !important; color:#94a3b8 !important; }
-  .dark .card .btn-action:hover { background:#1a1e28 !important; border-color:#333949 !important; }
-  .dark .card .btn-trust { color:#60A5FA !important; }
-  .dark .card .btn-trust:hover { background:rgba(59,130,246,.1) !important; }
-</style>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard/device-table.css') }}">
 
 <div class="card overflow-hidden stagger-1 fade-in">
   <div class="px-5 pt-5 pb-4">
