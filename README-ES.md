@@ -190,7 +190,7 @@ docker compose up -d
 | `OIDC_CLIENT_ID` | ID de cliente registrado con tu proveedor OIDC | Solo para SSO |
 | `OIDC_CLIENT_SECRET` | Secreto de cliente registrado con tu proveedor OIDC | Solo para SSO |
 | `OIDC_ALLOWED_EMAILS` | Correos autorizados a entrar por SSO, separados por comas. Vacío = cualquiera que tu proveedor autentique | Recomendada con SSO |
-| `OIDC_AUTO_CREATE` | Crea automáticamente un usuario en el primer inicio de sesión SSO (`true`/`false`) | No |
+| `OIDC_AUTO_CREATE` | Crea automáticamente un usuario en el primer inicio de sesión SSO (`true`/`false`). Por defecto `true` si hay `OIDC_ALLOWED_EMAILS`, si no `false` | No |
 | `DISABLE_LOCAL_LOGIN` | Deshabilita el inicio de sesión local (correo/contraseña), permite solo SSO (`true`/`false`) | No |
 
 ---
