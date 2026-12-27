@@ -16,7 +16,7 @@ minijinja = { version = "2", features = ["loader"] }
 openidconnect = "4"
 reqwest = { version = "0.12", default-features = false, features = ["rustls-tls-native-roots", "charset", "http2"] }
 rand = "0.9"
-sha2 = "0.10"
+sha2 = "0.11"
 chrono = { version = "0.4", default-features = false, features = ["clock"] }
 time = "0.3"
 serde_urlencoded = "0.7"
