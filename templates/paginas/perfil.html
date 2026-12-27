@@ -2,85 +2,84 @@
 
 {% block contenido %}
       <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard/perfil.css') }}">
-      <header>
-        <h1 class="font-display font-bold text-solid" style="font-size:24px;letter-spacing:-.02em" data-i18n="profileTitle">Perfil</h1>
-        <p class="text-slate-400 dark:text-slate-500 mt-1" style="font-size:14px" data-i18n="profileSubtitle">Tus datos y credenciales de acceso</p>
-      </header>
-      <div class="w-full">
-        <div class="card p-5 grid gap-6 lg:grid-cols-2 items-start">
-    <!-- Avatar -->
-    <div class="lg:col-span-2 flex items-center gap-3.5 p-4 rounded-[14px] border border-slate-200/80 dark:border-slate-800/60">
-      <div class="w-11 h-11 rounded-full flex items-center justify-center flex-shrink-0 bg-slate-800 dark:bg-slate-200">
-        <i data-lucide="user" class="w-5 h-5 text-white dark:text-slate-900"></i>
-      </div>
-      <div class="min-w-0 flex-1">
-        <p id="perfil-nombre-display" class="font-semibold text-solid truncate" style="font-size:15px">{{ usuario_actual }}</p>
-        <p class="text-slate-400 truncate mt-0.5" style="font-size:13px">{{ usuario_actual }}</p>
-      </div>
-    </div>
+      <div class="st-page">
+        <header class="st-title">
+          <h1 class="font-display font-bold text-solid" data-i18n="profileTitle">Perfil</h1>
+          <p data-i18n="profileSubtitle">Tus datos y credenciales de acceso</p>
+        </header>
 
-    <!-- Nombre para mostrar (solo cuentas locales) -->
-    <div id="perfil-nombre-local">
-      <p class="pf-title text-solid" data-i18n="profileDisplayName">Nombre para mostrar</p>
-      <div class="space-y-3">
-        <input id="cfg-display-name" type="text" placeholder="Ej: Juan Perez" class="pf-input" />
-        <button onclick="guardarNombrePerfil()" class="pf-btn">
-          <i data-lucide="save" class="w-4 h-4"></i>
-          <span data-i18n="cfgSave">Guardar</span>
-        </button>
-        <p id="cfg-name-msg" class="text-xs hidden"></p>
-      </div>
-    </div>
+        <div class="card flex items-center gap-3.5 p-4 mb-5">
+          <div class="w-11 h-11 rounded-full flex items-center justify-center flex-shrink-0 bg-slate-800 dark:bg-slate-200">
+            <i data-lucide="user" class="w-5 h-5 text-white dark:text-slate-900"></i>
+          </div>
+          <div class="min-w-0 flex-1">
+            <p id="perfil-nombre-display" class="font-semibold text-solid truncate" style="font-size:15px">{{ usuario_actual }}</p>
+            <p class="text-slate-400 truncate mt-0.5" style="font-size:13px">{{ usuario_actual }}</p>
+          </div>
+        </div>
 
-    <!-- Credenciales (solo cuentas locales) -->
-    <div id="perfil-credenciales-local" class="pt-6 border-t lg:pt-0 lg:border-t-0 border-slate-100 dark:border-slate-800/50">
-      <p class="pf-title text-solid" data-i18n="cfgCredentials">Cambiar credenciales</p>
-      <div class="space-y-3.5">
-        <div>
-          <label class="pf-label" data-i18n="cfgCurrentPass">Contraseña actual</label>
-          <input id="cfg-pass-actual" type="password" class="pf-input" autocomplete="current-password" />
+        <div id="perfil-sso-notice" class="hidden">
+          <div class="flex items-start gap-3 p-4 rounded-[14px] border border-slate-200/80 dark:border-slate-800/60">
+            <i data-lucide="shield-check" class="w-4 h-4 text-brand-500 flex-shrink-0 mt-0.5"></i>
+            <div class="min-w-0">
+              <p class="font-semibold text-solid mb-1" style="font-size:14px" data-i18n="profileSsoTitle">Cuenta gestionada por SSO</p>
+              <p class="text-slate-500 dark:text-slate-400" style="font-size:13px;line-height:1.55" data-i18n="profileSsoNotice">
+                Esta cuenta inició sesión mediante SSO. Tu nombre, correo y contraseña se gestionan desde tu proveedor de autenticación.
+              </p>
+            </div>
+          </div>
         </div>
-        <div>
-          <label class="pf-label" data-i18n="cfgNewEmail">Nuevo correo (opcional)</label>
-          <input id="cfg-new-email" type="email" placeholder="nuevo@correo.com" class="pf-input" autocomplete="email" />
-        </div>
-        <div>
-          <label class="pf-label" data-i18n="cfgNewPass">Nueva contraseña (opcional)</label>
-          <input id="cfg-new-pass" type="password" class="pf-input" autocomplete="new-password" />
-        </div>
-        <div>
-          <label class="pf-label" data-i18n="cfgConfirmPass">Confirmar contraseña</label>
-          <input id="cfg-confirm-pass" type="password" class="pf-input" autocomplete="new-password" />
-        </div>
-        <button onclick="guardarCredenciales()" class="pf-btn">
-          <i data-lucide="save" class="w-4 h-4"></i>
-          <span data-i18n="cfgSave">Guardar cambios</span>
-        </button>
-        <p id="cfg-cred-msg" class="text-xs hidden"></p>
-      </div>
-    </div>
 
-    <!-- Aviso SSO -->
-    <div id="perfil-sso-notice" class="hidden lg:col-span-2">
-      <div class="flex items-start gap-3 p-4 rounded-[14px] border border-slate-200/80 dark:border-slate-800/60">
-        <i data-lucide="shield-check" class="w-4 h-4 text-brand-500 flex-shrink-0 mt-0.5"></i>
-        <div class="min-w-0">
-          <p class="font-semibold text-solid mb-1" style="font-size:14px" data-i18n="profileSsoTitle">Cuenta gestionada por SSO</p>
-          <p class="text-slate-500 dark:text-slate-400" style="font-size:13px;line-height:1.55" data-i18n="profileSsoNotice">
-            Esta cuenta inició sesión mediante SSO. Tu nombre, correo y contraseña se gestionan desde tu proveedor de autenticación.
-          </p>
-        </div>
-      </div>
-    </div>
+        <section class="st-row" id="perfil-nombre-local">
+          <div class="st-head">
+            <h2 data-i18n="profileDisplayName">Nombre para mostrar</h2>
+          </div>
+          <div class="card st-body">
+            <div>
+              <div class="space-y-3">
+                <input id="cfg-display-name" type="text" placeholder="Ej: Juan Perez" class="pf-input" />
+                <button onclick="guardarNombrePerfil()" class="pf-btn">
+                  <i data-lucide="save" class="w-4 h-4"></i>
+                  <span data-i18n="cfgSave">Guardar</span>
+                </button>
+                <p id="cfg-name-msg" class="text-xs hidden"></p>
+              </div>
+            </div>
+          </div>
+        </section>
 
-    <!-- Cerrar sesión -->
-    <div class="lg:col-span-2 pt-5 border-t border-slate-100 dark:border-slate-800/50">
-      <a href="/logout" class="flex items-center gap-2.5 px-3 py-2 -mx-3 rounded-[10px] text-slate-500 dark:text-slate-400 hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-900/10 transition font-medium" style="font-size:14px">
-        <i data-lucide="log-out" class="w-4 h-4"></i>
-        <span data-i18n="logout">Cerrar sesión</span>
-      </a>
-    </div>
-        </div>
+        <section class="st-row" id="perfil-credenciales-local">
+          <div class="st-head">
+            <h2 data-i18n="cfgCredentials">Cambiar credenciales</h2>
+          </div>
+          <div class="card st-body">
+            <div>
+              <div class="space-y-3.5">
+                <div>
+                  <label class="pf-label" data-i18n="cfgCurrentPass">Contraseña actual</label>
+                  <input id="cfg-pass-actual" type="password" class="pf-input" autocomplete="current-password" />
+                </div>
+                <div>
+                  <label class="pf-label" data-i18n="cfgNewEmail">Nuevo correo (opcional)</label>
+                  <input id="cfg-new-email" type="email" placeholder="nuevo@correo.com" class="pf-input" autocomplete="email" />
+                </div>
+                <div>
+                  <label class="pf-label" data-i18n="cfgNewPass">Nueva contraseña (opcional)</label>
+                  <input id="cfg-new-pass" type="password" class="pf-input" autocomplete="new-password" />
+                </div>
+                <div>
+                  <label class="pf-label" data-i18n="cfgConfirmPass">Confirmar contraseña</label>
+                  <input id="cfg-confirm-pass" type="password" class="pf-input" autocomplete="new-password" />
+                </div>
+                <button onclick="guardarCredenciales()" class="pf-btn">
+                  <i data-lucide="save" class="w-4 h-4"></i>
+                  <span data-i18n="cfgSave">Guardar cambios</span>
+                </button>
+                <p id="cfg-cred-msg" class="text-xs hidden"></p>
+              </div>
+            </div>
+          </div>
+        </section>
       </div>
 {% endblock %}
 

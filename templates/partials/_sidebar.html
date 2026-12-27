@@ -36,8 +36,20 @@
       <span data-i18n="trustedDevices">Dispositivos Confiables</span>
     </a>
 
+    <p class="nav-section" data-i18n="sectionPrefs">Preferencias</p>
+
+    <a href="/configuracion" class="nav-item{% if pagina == 'configuracion' %} active{% endif %}">
+      <i data-lucide="settings"></i>
+      <span data-i18n="settings">Configuración</span>
+    </a>
+
+    <a href="/notificaciones" class="nav-item{% if pagina == 'notificaciones' %} active{% endif %}">
+      <i data-lucide="bell"></i>
+      <span data-i18n="notifications">Notificaciones</span>
+    </a>
+
     <!-- Idioma -->
-    <div class="relative pt-3">
+    <div class="relative">
       <button id="langBtn" class="nav-item justify-between">
         <div class="flex items-center gap-3">
           <span id="langFlag" class="fi fi-es rounded-sm flex-shrink-0" style="width:18px;height:13px"></span>

@@ -9,13 +9,3 @@
 .dark .tb-input:focus { border-color:#3B82F6; }
 .tb-icon { position:absolute; left:12px; top:50%; transform:translateY(-50%); width:16px; height:16px; color:#94a3b8; pointer-events:none; }
 .tb-select { display:flex; align-items:center; justify-content:space-between; cursor:pointer; text-align:left; padding-left:12px; }
-.tb-link {
-  display:inline-flex; align-items:center; gap:7px; height:34px; padding:0 12px; border-radius:9px;
-  font-size:13.5px; font-weight:500; color:#475569; border:1px solid #e5e7eb; transition:background-color .15s;
-}
-.tb-link svg { width:15px; height:15px; }
-.tb-link:hover { background:#f5f6f8; }
-.tb-link.active { background:#EFF6FF; border-color:#BFDBFE; color:#2563EB; }
-.dark .tb-link { color:#94a3b8; border-color:#262b38; }
-.dark .tb-link:hover { background:#1a1e28; }
-.dark .tb-link.active { background:rgba(59,130,246,.12); border-color:rgba(59,130,246,.3); color:#60A5FA; }

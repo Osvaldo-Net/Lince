@@ -1,7 +1,7 @@
 {# _topbar.html — Barra superior con filtros #}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard/topbar.css') }}">
 
-<div class="sticky top-0 z-30 bg-white/90 dark:bg-dark1/90 backdrop-blur-sm px-4 sm:px-6 pt-4 pb-3 border-b border-slate-100 dark:border-slate-800/60">
+<div class="sticky top-0 z-30 bg-white/90 dark:bg-dark1/90 backdrop-blur-sm px-4 sm:px-6 pt-4 pb-3 border-b border-slate-100 dark:border-slate-800/60{% if pagina != 'inicio' %} sm:hidden{% endif %}">
 
   <!-- Móvil: título -->
   <div class="flex items-center justify-between mb-3 sm:hidden">
@@ -12,21 +12,9 @@
     </button>
   </div>
 
-  <!-- Ajustes -->
-  <nav class="flex justify-end gap-2 sm:mb-3" aria-label="Ajustes">
-    <a href="/configuracion" class="tb-link{% if pagina == 'configuracion' %} active{% endif %}">
-      <i data-lucide="settings"></i>
-      <span data-i18n="settings">Configuración</span>
-    </a>
-    <a href="/notificaciones" class="tb-link{% if pagina == 'notificaciones' %} active{% endif %}">
-      <i data-lucide="bell"></i>
-      <span data-i18n="notifications">Notificaciones</span>
-    </a>
-  </nav>
-
   {% if pagina == 'inicio' %}
   <!-- Filtros -->
-  <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-3 sm:mt-0">
+  <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
     <div class="relative">
       <i data-lucide="search" class="tb-icon"></i>
       <input id="filtro-nombre" type="text" data-i18n="filterName" placeholder="Filtrar por nombre" class="tb-input" />

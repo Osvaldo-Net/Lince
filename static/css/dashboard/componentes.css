@@ -108,3 +108,23 @@
 @supports (padding-top:env(safe-area-inset-top)) {
   #sidebar { padding-top:env(safe-area-inset-top); }
 }
+
+/* Páginas de ajustes: título a la izquierda, tarjeta a la derecha */
+.st-page  { width:100%; max-width:1080px; margin:0 auto; padding-bottom:24px; }
+.st-title { padding:4px 0 20px; }
+.st-title h1 { font-size:24px; letter-spacing:-.02em; }
+.st-title p  { margin-top:4px; font-size:14px; color:#94a3b8; }
+.st-row   { display:grid; gap:12px; padding:24px 0; border-top:1px solid #eef0f3; }
+.st-head h2 { font-size:15px; font-weight:600; }
+.st-head p  { margin-top:6px; font-size:13px; line-height:1.55; color:#94a3b8; }
+.st-body  { padding:20px; min-width:0; align-self:start; }
+.st-actions { display:flex; justify-content:flex-end; padding-top:20px; border-top:1px solid #eef0f3; }
+.st-empty { display:none; font-size:13px; color:#94a3b8; text-align:center; padding:12px 0; }
+#lista-macs:not(:has(li)) + .st-empty { display:block; }
+.dark .st-row, .dark .st-actions { border-color:#1f2430; }
+@media (min-width:1024px) { .st-row { grid-template-columns:260px minmax(0,1fr); gap:32px; } }
+.pf-btn {
+  display:inline-flex; align-items:center; gap:7px; height:38px; padding:0 14px; border-radius:10px;
+  font-size:14px; font-weight:600; color:#fff; background:#2563EB; transition:background-color .15s;
+}
+.pf-btn:hover { background:#1D4ED8; }

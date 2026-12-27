@@ -150,5 +150,9 @@
   "settingsSubtitle": "Network scanning and session",
   "profileSubtitle": "Your details and sign-in credentials",
   "cfgInterfaces": "Network interfaces",
-  "cfgInterfacesDesc": "Check the networks you want to scan. With none checked, one is chosen automatically."
+  "cfgInterfacesDesc": "Check the networks you want to scan. With none checked, one is chosen automatically.",
+
+  "trustedList": "Your devices",
+  "trustedEmpty": "No trusted devices yet.",
+  "telegramDesc": "Create a bot with @BotFather and paste its token and the chat ID here."
 }

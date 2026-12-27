@@ -150,5 +150,9 @@
   "settingsSubtitle": "Analyse réseau et session",
   "profileSubtitle": "Vos informations et identifiants de connexion",
   "cfgInterfaces": "Interfaces réseau",
-  "cfgInterfacesDesc": "Cochez les réseaux à analyser. Si aucun n'est coché, le choix est automatique."
+  "cfgInterfacesDesc": "Cochez les réseaux à analyser. Si aucun n'est coché, le choix est automatique.",
+
+  "trustedList": "Vos appareils",
+  "trustedEmpty": "Aucun appareil fiable pour le moment.",
+  "telegramDesc": "Créez un bot avec @BotFather et collez ici son jeton et l'ID du chat."
 }
