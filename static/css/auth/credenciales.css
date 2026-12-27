@@ -1,0 +1,15 @@
+/* Selector de idioma */
+.lang-btn { display:flex; align-items:center; gap:8px; height:36px; padding:0 12px; border-radius:8px;
+  font-size:13px; font-weight:500; color:#475569; border:1px solid #e5e7eb; background:#fff; transition:background-color .15s; }
+.lang-btn:hover { background:#f5f6f8; }
+.dark .lang-btn { background:#11141b; border-color:#262b38; color:#cbd5e1; }
+.dark .lang-btn:hover { background:#1a1e28; }
+.lang-menu { position:absolute; right:0; margin-top:6px; min-width:150px; padding:4px; background:#fff;
+  border:1px solid #e5e7eb; border-radius:10px; box-shadow:0 8px 24px -8px rgba(15,23,42,.15); }
+.dark .lang-menu { background:#11141b; border-color:#262b38; }
+.lang-item { display:flex; align-items:center; gap:10px; width:100%; padding:8px 10px; border-radius:7px;
+  font-size:13.5px; color:#1e293b; text-align:left; }
+.lang-item:hover { background:#f5f6f8; }
+.dark .lang-item { color:#e2e8f0; }
+.dark .lang-item:hover { background:#1a1e28; }
+.req-item { transition:color .2s; display:flex; align-items:center; gap:6px; font-size:12px; }

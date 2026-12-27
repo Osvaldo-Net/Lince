@@ -1,14 +1,5 @@
 {# _modal_puertos.html — Resultados del escaneo de puertos #}
-<style>
-  /* Filas generadas por verPuertos() en app.js */
-  .puerto-row {
-    display:flex; align-items:center; justify-content:space-between; gap:12px;
-    padding:10px 12px; border:1px solid #e5e7eb; border-radius:10px;
-    font-size:14px; font-weight:500; color:#1e293b; font-variant-numeric:tabular-nums;
-  }
-  .puerto-row .svc { font-size:13px; font-weight:400; color:#94a3b8; }
-  .dark .puerto-row { border-color:#232838; color:#e2e8f0; }
-</style>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard/modal-puertos.css') }}">
 
 <div id="modal-puertos" class="fixed inset-0 modal-overlay flex items-end sm:items-center justify-center z-[65] hidden">
   <div class="card p-6 w-full sm:max-w-sm relative fade-in rounded-b-none sm:rounded-[14px]">
