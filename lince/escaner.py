@@ -42,8 +42,12 @@ def redes_a_escanear():
         logging.getLogger("accesos").warning("Interfaces no disponibles: %s", ", ".join(sorted(faltan)))
     return redes
 
-def nmap_ips(interfaz, red):
-    """IPs que responden en la red, o None si nmap falló."""
+def nmap_hosts(interfaz, red):
+    """{ip: mac} de los equipos que responden, o None si nmap falló.
+
+    La MAC sale de la propia respuesta ARP que recibe nmap: el kernel no la
+    guarda en su tabla de vecinos si nunca habló con ese equipo, algo habitual
+    en las interfaces secundarias. Queda en None si nmap no la informa."""
     comando = ["nmap", "-sn", "-PR", "-T3", "-n"] + (["-e", interfaz] if interfaz else []) + [red]
     try:
         salida = subprocess.check_output(comando, timeout=60).decode()
@@ -53,7 +57,14 @@ def nmap_ips(interfaz, red):
     except Exception as e:
         logging.getLogger("accesos").error("Error en nmap: %s", str(e))
         return None
-    return [l.split()[-1] for l in salida.splitlines() if "Nmap scan report for" in l]
+    hosts, ip = {}, None
+    for linea in salida.splitlines():
+        if linea.startswith("Nmap scan report for"):
+            ip = linea.split()[-1]
+            hosts[ip] = None
+        elif linea.startswith("MAC Address:") and ip:
+            hosts[ip] = linea.split()[2].lower()
+    return hosts
 
 def leer_arp():
     """Tabla de vecinos como {(interfaz, ip): mac}."""
@@ -74,16 +85,16 @@ def escanear_red():
     ahora      = time.time()
     confiables = obtener_confiables()
 
-    resultados = [(interfaz, nmap_ips(interfaz, red)) for interfaz, red in redes_a_escanear()]
-    if all(ips is None for _, ips in resultados):
+    resultados = [(interfaz, nmap_hosts(interfaz, red)) for interfaz, red in redes_a_escanear()]
+    if all(hosts is None for _, hosts in resultados):
         return None
 
     arp = leer_arp()
     por_ip = {ip: mac for (_, ip), mac in arp.items()}
     encontrados = {}   # mac -> ip; un equipo visible en dos interfaces cuenta una vez
-    for interfaz, ips in resultados:
-        for ip in ips or []:
-            mac = arp.get((interfaz, ip)) if interfaz else por_ip.get(ip)
+    for interfaz, hosts in resultados:
+        for ip, mac in (hosts or {}).items():
+            mac = mac or (arp.get((interfaz, ip)) if interfaz else por_ip.get(ip))
             if mac:
                 encontrados.setdefault(mac, ip)
 

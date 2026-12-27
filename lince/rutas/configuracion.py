@@ -1,10 +1,12 @@
 """Ajustes, idioma de alertas y prueba de Telegram."""
+import threading
 from flask import Blueprint, jsonify, request, session
 import requests
 from datetime import timedelta
 from flask import current_app
 from ..config import *
 from ..datos import *
+from ..escaner import actualizar_cache
 from ..redes import interfaces_elegidas, listar_interfaces
 
 bp = Blueprint("configuracion", __name__)
@@ -55,7 +57,10 @@ def api_config_set():
         validas = {i["nombre"] for i in listar_interfaces()} | set(interfaces_elegidas())
         if not isinstance(pedidas, list) or not all(isinstance(n, str) and n in validas for n in pedidas):
             return jsonify({"success": False, "message": "Interfaz no válida"}), 400
-        guardar_config("interfaces_escaneo", ",".join(dict.fromkeys(pedidas)))
+        nuevas = ",".join(dict.fromkeys(pedidas))
+        if nuevas != obtener_config("interfaces_escaneo", ""):
+            guardar_config("interfaces_escaneo", nuevas)
+            threading.Thread(target=actualizar_cache, daemon=True).start()
     if "telegram_token" in data:
         guardar_config("telegram_token",   data["telegram_token"].strip())
     if "telegram_chat_id" in data:
