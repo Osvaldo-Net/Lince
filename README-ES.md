@@ -17,6 +17,10 @@
 
 ---
 
+> [!NOTE]
+> **Rama `rust` (experimental):** el backend está reescrito en Rust. Aún no hay imagen publicada; constrúyela con
+> `docker compose -f docker-compose-dev.yml up -d --build`. Usa la misma base de datos y las mismas variables de entorno.
+
 ## ¿Qué es Lince?
 
 Lince es una aplicación web autoalojada para el **escaneo y monitorización avanzada de tu red local**. Combina **Nmap** y **ARP** para identificar cada dispositivo conectado, clasificarlo como confiable o no confiable, y alertarte al instante vía **Telegram** si algo sospechoso aparece.
