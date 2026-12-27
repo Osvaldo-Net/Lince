@@ -1,18 +1,23 @@
-FROM python:3.15.3-alpine3.24
-ENV PYTHONUNBUFFERED=1
+FROM rust:1-alpine AS compilacion
+RUN apk add --no-cache build-base
+WORKDIR /src
+COPY Cargo.toml Cargo.lock ./
+COPY src ./src
+RUN cargo build --release --locked
 
+FROM alpine:3.24
 RUN apk upgrade --no-cache && \
     apk add --no-cache \
+        ca-certificates \
         nmap \
         nmap-nselibs \
-        iproute2
-
-COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt && \
-    pip uninstall -y setuptools wheel || true
+        iproute2 \
+        tzdata
 
 WORKDIR /app
-COPY . .
+COPY --from=compilacion /src/target/release/lince /usr/local/bin/lince
+COPY templates ./templates
+COPY static ./static
 RUN mkdir -p /app/data
 EXPOSE 5555
-CMD ["sh", "-c", "python init_db.py && python app.py"]
+CMD ["lince"]

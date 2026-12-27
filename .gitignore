@@ -61,8 +61,6 @@ cache/
 .env.production.local
 .env.example
 
-# Docker
-.dockerignore
 
 # Temporary files
 *.tmp
@@ -91,3 +89,6 @@ network_cache/
 # User-specific configurations
 user_config.json
 local_settings.py
+
+# Rust
+/target/

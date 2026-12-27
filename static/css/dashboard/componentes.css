@@ -108,3 +108,34 @@
 @supports (padding-top:env(safe-area-inset-top)) {
   #sidebar { padding-top:env(safe-area-inset-top); }
 }
+
+/* Páginas de ajustes: título a la izquierda, tarjeta a la derecha */
+.st-page  { width:100%; max-width:1080px; margin:0 auto; padding-bottom:24px; }
+.st-title { padding:4px 0 20px; }
+.st-title h1 { font-size:24px; letter-spacing:-.02em; }
+.st-title p  { margin-top:4px; font-size:14px; color:#94a3b8; }
+.st-row   { display:grid; gap:12px; padding:24px 0; border-top:1px solid #eef0f3; }
+.st-head h2 { font-size:15px; font-weight:600; }
+.st-head p  { margin-top:6px; font-size:13px; line-height:1.55; color:#94a3b8; }
+.st-body  { padding:20px; min-width:0; align-self:start; }
+.st-actions { display:flex; justify-content:flex-end; padding-top:20px; border-top:1px solid #eef0f3; }
+.st-empty { display:none; font-size:13px; color:#94a3b8; text-align:center; padding:12px 0; }
+#lista-macs:not(:has(li)) + .st-empty { display:block; }
+.dark .st-row, .dark .st-actions { border-color:#1f2430; }
+@media (min-width:1024px) { .st-row { grid-template-columns:260px minmax(0,1fr); gap:32px; } }
+.pf-btn {
+  display:inline-flex; align-items:center; gap:7px; height:38px; padding:0 14px; border-radius:10px;
+  font-size:14px; font-weight:600; color:#fff; background:#2563EB; transition:background-color .15s;
+}
+.pf-btn:hover { background:#1D4ED8; }
+.st-tabs { display:flex; gap:4px; border-bottom:1px solid #eef0f3; flex-wrap:wrap; }
+.st-tab  { padding:10px 14px; font-size:14px; font-weight:500; color:#64748b; border-bottom:2px solid transparent; margin-bottom:-1px; white-space:nowrap; }
+.st-tab[aria-selected="true"] { color:#2563EB; border-bottom-color:#2563EB; }
+.dark .st-tabs { border-color:#1f2430; }
+.dark .st-tab[aria-selected="true"] { color:#60A5FA; border-bottom-color:#60A5FA; }
+.st-tabs + [data-panel] > .st-row:first-child, [data-panel] > .st-row:first-child { border-top:0; }
+.st-option { display:inline-flex; align-items:center; gap:9px; height:40px; padding:0 16px; border-radius:10px; font-size:14px; font-weight:500; border:1px solid #e5e7eb; }
+.st-option[aria-pressed="true"] { border-color:#2563EB; background:#EFF6FF; color:#1D4ED8; }
+.dark .st-option { border-color:#262b38; }
+.dark .st-option[aria-pressed="true"] { border-color:#3B82F6; background:rgba(59,130,246,.12); color:#93C5FD; }
+.st-actions[hidden] { display:none; }

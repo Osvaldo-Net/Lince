@@ -1,0 +1,114 @@
+{% extends "app.html" %}
+
+{% block contenido %}
+      <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard/ajustes.css') }}">
+      <div class="st-page">
+        <header class="st-title">
+          <h1 class="font-display font-bold text-solid" data-i18n="settings">Configuración</h1>
+          <p data-i18n="settingsSubtitle">Escaneo de red y sesión</p>
+        </header>
+
+        <div class="st-tabs" role="tablist">
+          <button type="button" role="tab" class="st-tab" data-tab="red" data-i18n="tabNetwork">Red</button>
+          <button type="button" role="tab" class="st-tab" data-tab="sesion" data-i18n="tabSession">Sesión</button>
+          <button type="button" role="tab" class="st-tab" data-tab="apariencia" data-i18n="tabAppearance">Apariencia</button>
+        </div>
+
+        <div data-panel="red">
+        <section class="st-row">
+          <div class="st-head">
+            <h2 data-i18n="cfgInterfaces">Interfaces de red</h2>
+            <p data-i18n="cfgInterfacesDesc">Marca las redes que quieres escanear. Sin ninguna marcada se elige automáticamente.</p>
+          </div>
+          <div class="card st-body">
+            <div id="cfg-interfaces" class="max-h-72 overflow-y-auto overscroll-contain pr-1 space-y-2"></div>
+          </div>
+        </section>
+
+        <section class="st-row">
+          <div class="st-head">
+            <h2 data-i18n="cfgMonitoring">Monitoreo de red</h2>
+          </div>
+          <div class="card st-body">
+            <label class="cfg-label">
+              <span data-i18n="cfgInterval">Intervalo de escaneo</span>
+              <span class="cfg-hint ml-1" data-i18n="cfgIntervalMin">(mín. 30s)</span>
+            </label>
+            <div class="flex items-center gap-2.5 mb-3">
+              <input id="cfg-intervalo" type="number" min="30" max="3600" value="120"
+                class="cfg-input tabular-nums" style="width:88px" inputmode="numeric" />
+              <span class="cfg-hint" style="font-size:13px" data-i18n="cfgIntervalUnit">seg</span>
+            </div>
+            <div class="flex gap-2 flex-wrap">
+              <button onclick="setIntervalo(30)"  class="cfg-chip">30s</button>
+              <button onclick="setIntervalo(60)"  class="cfg-chip">1 min</button>
+              <button onclick="setIntervalo(120)" class="cfg-chip">2 min</button>
+              <button onclick="setIntervalo(300)" class="cfg-chip">5 min</button>
+              <button onclick="setIntervalo(600)" class="cfg-chip">10 min</button>
+            </div>
+          </div>
+        </section>
+
+        </div>
+
+        <div data-panel="sesion" hidden>
+        <section class="st-row">
+          <div class="st-head">
+            <h2 data-i18n="cfgSession">Tiempo de sesión</h2>
+            <p data-i18n="cfgSessionDesc">La sesión se cierra automáticamente tras el tiempo configurado de inactividad.</p>
+          </div>
+          <div class="card st-body">
+            <div class="flex items-center gap-2.5 mb-3">
+              <input id="cfg-session" type="number" min="0.083" max="24" step="0.5" value="8"
+                class="cfg-input tabular-nums" style="width:88px" inputmode="decimal" />
+              <span class="cfg-hint" style="font-size:13px" data-i18n="cfgSessionUnit">horas</span>
+            </div>
+            <div class="flex gap-2 flex-wrap">
+              <button onclick="document.getElementById('cfg-session').value=0.5" class="cfg-chip">30 min</button>
+              <button onclick="document.getElementById('cfg-session').value=1"   class="cfg-chip">1h</button>
+              <button onclick="document.getElementById('cfg-session').value=4"   class="cfg-chip">4h</button>
+              <button onclick="document.getElementById('cfg-session').value=8"   class="cfg-chip">8h</button>
+            </div>
+          </div>
+        </section>
+
+        </div>
+
+        <div data-panel="apariencia" hidden>
+        <section class="st-row">
+          <div class="st-head">
+            <h2 data-i18n="language">Idioma</h2>
+            <p data-i18n="languageDesc">También se usa en las alertas de Telegram.</p>
+          </div>
+          <div class="card st-body">
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="setLang('es')" class="st-option" data-lang="es"><span class="fi fi-es rounded-sm" style="width:18px;height:13px"></span> Español</button>
+              <button type="button" onclick="setLang('en')" class="st-option" data-lang="en"><span class="fi fi-us rounded-sm" style="width:18px;height:13px"></span> English</button>
+              <button type="button" onclick="setLang('fr')" class="st-option" data-lang="fr"><span class="fi fi-fr rounded-sm" style="width:18px;height:13px"></span> Français</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="st-row">
+          <div class="st-head">
+            <h2 data-i18n="theme">Tema</h2>
+            <p data-i18n="themeDesc">Se guarda en este navegador.</p>
+          </div>
+          <div class="card st-body">
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="fijarTema(false)" class="st-option" data-tema="false"><i data-lucide="sun" class="w-4 h-4"></i> <span data-i18n="themeLight">Claro</span></button>
+              <button type="button" onclick="fijarTema(true)" class="st-option" data-tema="true"><i data-lucide="moon" class="w-4 h-4"></i> <span data-i18n="themeDark">Oscuro</span></button>
+            </div>
+          </div>
+        </section>
+        </div>
+
+        <div class="st-actions" id="cfg-acciones">
+          <button onclick="guardarConfig()" class="pf-btn" data-i18n="cfgSave">Guardar cambios</button>
+        </div>
+      </div>
+{% endblock %}
+
+{% block scripts %}
+  <script src="{{ url_for('static', filename='js/configuracion.js') }}"></script>
+{% endblock %}

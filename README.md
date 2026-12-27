@@ -18,6 +18,10 @@
 
 ---
 
+> [!NOTE]
+> **`rust` branch (experimental):** the backend is rewritten in Rust. There is no published image yet; build it with
+> `docker compose -f docker-compose-dev.yml up -d --build`. It uses the same database and environment variables.
+
 ## What is Lince?
 
 Lince is a self-hosted web application for **advanced scanning and monitoring of your local network**. It combines **Nmap** and **ARP** to identify every connected device, classify them as trusted or untrusted, and instantly alert you via **Telegram** if something suspicious shows up.

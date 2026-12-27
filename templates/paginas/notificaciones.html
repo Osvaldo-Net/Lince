@@ -1,0 +1,42 @@
+{% extends "app.html" %}
+
+{% block contenido %}
+      <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard/ajustes.css') }}">
+      <div class="st-page">
+        <header class="st-title">
+          <h1 class="font-display font-bold text-solid" data-i18n="notifications">Notificaciones</h1>
+          <p data-i18n="notificationsSubtitle">Alertas cuando aparece un dispositivo no confiable</p>
+        </header>
+
+        <section class="st-row">
+          <div class="st-head">
+            <h2 data-i18n="cfgTelegram">Notificaciones Telegram</h2>
+            <p data-i18n="telegramDesc">Crea un bot con @BotFather y pega aquí su token y el ID del chat.</p>
+          </div>
+          <div class="card st-body">
+            <div class="space-y-3.5">
+              <div>
+                <label class="cfg-label" data-i18n="cfgToken">Bot Token</label>
+                <input id="cfg-token" type="password" placeholder="123456:ABC-DEF..." class="cfg-input" autocomplete="off" />
+              </div>
+              <div>
+                <label class="cfg-label" data-i18n="cfgChatId">Chat ID</label>
+                <input id="cfg-chat" type="text" placeholder="-100123456789" class="cfg-input" autocomplete="off" />
+              </div>
+              <button onclick="testTelegram()" class="cfg-chip inline-flex items-center gap-1.5" style="height:34px">
+                <i data-lucide="send" class="w-3.5 h-3.5"></i>
+                <span data-i18n="cfgTestBtn">Probar conexión</span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <div class="st-actions">
+          <button onclick="guardarNotificaciones()" class="pf-btn" data-i18n="cfgSave">Guardar cambios</button>
+        </div>
+      </div>
+{% endblock %}
+
+{% block scripts %}
+  <script src="{{ url_for('static', filename='js/configuracion.js') }}"></script>
+{% endblock %}

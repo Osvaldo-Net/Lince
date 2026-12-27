@@ -220,8 +220,8 @@ document.addEventListener("DOMContentLoaded", () => {
   $("filtro-nombre")?.addEventListener("input", aplicarFiltros);
   $("filtro-mac")?.addEventListener("input",    aplicarFiltros);
 
-  // ── Escaneo automático ────────────────────────────────────────────────────
-  (async () => {
+  // ── Escaneo automático (solo donde está la tabla) ─────────────────────────
+  if ($("tabla-dispositivos")) (async () => {
     let intervalo = 120000;
     try {
       const cfg = await fetch("/api/configuracion").then(r => r.json());

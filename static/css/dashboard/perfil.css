@@ -9,8 +9,3 @@
 .pf-label { display:block; font-size:13px; color:#64748b; margin-bottom:6px; }
 .dark .pf-label { color:#94a3b8; }
 .pf-title { font-size:15px; font-weight:600; letter-spacing:-.01em; margin-bottom:14px; }
-.pf-btn {
-  display:inline-flex; align-items:center; gap:7px; height:38px; padding:0 14px; border-radius:10px;
-  font-size:14px; font-weight:600; color:#fff; background:#2563EB; transition:background-color .15s;
-}
-.pf-btn:hover { background:#1D4ED8; }

@@ -1,0 +1,60 @@
+{% extends "app.html" %}
+
+{% block contenido %}
+      <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard/confiables.css') }}">
+      <div class="st-page">
+        <header class="st-title">
+          <h1 class="font-display font-bold text-solid" data-i18n="trustedDevices">Dispositivos Confiables</h1>
+          <p data-i18n="trustedSubtitle">MACs marcadas como de confianza</p>
+        </header>
+
+        <section class="st-row">
+          <div class="st-head">
+            <h2 data-i18n="addTrusted">Agregar MAC confiable</h2>
+          </div>
+          <div class="card st-body">
+            <form id="form-agregar" class="flex gap-2">
+                <input type="text" id="input-mac" placeholder="00:1A:2B:3C:4D:5E" required
+                  class="cf-input tabular-nums flex-1" autocomplete="off" autocapitalize="off" />
+                <button type="submit" class="cf-btn" data-i18n="add">Agregar</button>
+              </form>
+          </div>
+        </section>
+
+        <section class="st-row">
+          <div class="st-head">
+            <h2 data-i18n="trustedList">Tus dispositivos</h2>
+          </div>
+          <div class="card st-body">
+                  <ul id="lista-macs" class="grid gap-2 lg:grid-cols-2">
+              {% for item in lista_confiables %}
+              <li data-mac="{{ item.mac|lower }}"
+                class="flex items-center gap-3 px-3.5 py-3 rounded-[10px] border border-slate-200/80 dark:border-slate-800/60 hover:bg-slate-50 dark:hover:bg-dark3/40 transition group">
+                <span class="w-2 h-2 rounded-full bg-brand-400 flex-shrink-0"></span>
+                <div class="flex-1 min-w-0">
+                  <div class="flex items-center gap-1.5">
+                    <p class="nombre-confiable font-medium text-solid truncate" style="font-size:14px">
+                      {{ item.nombre if item.nombre else 'Sin nombre' }}
+                    </p>
+                    <button onclick="editarNombreConfiable('{{ item.mac }}')" aria-label="Editar nombre"
+                      class="p-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 transition flex-shrink-0">
+                      <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                    </button>
+                  </div>
+                  <p class="tabular-nums text-slate-400 mt-0.5" style="font-size:12px">{{ item.mac }}</p>
+                </div>
+                <button onclick="eliminarMAC('{{ item.mac }}')" aria-label="Eliminar" class="text-slate-400 hover:text-rose-500 transition p-1 flex-shrink-0">
+                  <i data-lucide="trash-2" class="w-4 h-4"></i>
+                </button>
+              </li>
+              {% endfor %}
+            </ul>
+            <p class="st-empty" data-i18n="trustedEmpty">Aún no hay dispositivos confiables.</p>
+          </div>
+        </section>
+      </div>
+{% endblock %}
+
+{% block scripts %}
+  <script src="{{ url_for('static', filename='js/dispositivos/confiables.js') }}"></script>
+{% endblock %}

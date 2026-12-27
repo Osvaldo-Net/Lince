@@ -12,7 +12,7 @@ function abrirPanel(id) {
 }
 
 function cerrarTodosPaneles(conOverlay = true) {
-  ["panel-historial", "panel-confiables", "panel-perfil"].forEach(id =>
+  ["panel-historial"].forEach(id =>
     document.getElementById(id)?.classList.remove("open")
   );
   if (conOverlay) panelOverlay?.classList.remove("show");
@@ -21,16 +21,11 @@ function cerrarTodosPaneles(conOverlay = true) {
 
 function abrirPanelHistorial()   { abrirPanel("panel-historial");  cargarHistorial(); iniciarAutoRefreshHistorial(); }
 function cerrarPanelHistorial()  { cerrarTodosPaneles(); detenerAutoRefreshHistorial(); }
-function abrirPanelConfiables()  { abrirPanel("panel-confiables"); }
-function cerrarPanelConfiables() { cerrarTodosPaneles(); }
-function cerrarPanelPerfil()     { cerrarTodosPaneles(); }
-
 document.addEventListener("keydown", e => {
   if (e.key === "Escape") {
     cerrarTodosPaneles();
-    cerrarModal?.();
-    cerrarConfig?.();
+    if (typeof cerrarModal === "function") cerrarModal();
   }
 });
 
-document.getElementById("panel-overlay")?.addEventListener("click", cerrarTodosPaneles);
+document.getElementById("panel-overlay")?.addEventListener("click", cerrarPanelHistorial);
