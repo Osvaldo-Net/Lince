@@ -26,10 +26,10 @@
       <span data-i18n="home">Inicio</span>
     </a>
 
-    <button onclick="abrirPanelHistorial()" class="nav-item">
+    <a href="/historial" class="nav-item{% if pagina == 'historial' %} active{% endif %}">
       <i data-lucide="activity"></i>
       <span data-i18n="history">Historial</span>
-    </button>
+    </a>
 
     <a href="/confiables" class="nav-item{% if pagina == 'confiables' %} active{% endif %}">
       <i data-lucide="shield-check"></i>
@@ -63,7 +63,7 @@
         <i data-lucide="user" class="text-white" style="width:14px;height:14px"></i>
       </div>
       <div class="flex-1 min-w-0">
-        <p id="sidebar-user-name" class="truncate font-semibold leading-none text-slate-100" style="font-size:13px">{{ usuario_actual }}</p>
+        <p id="sidebar-user-name" class="truncate font-semibold leading-none text-slate-100" style="font-size:13px">{{ nombre_usuario }}</p>
         <p class="text-slate-500 leading-none mt-1 font-normal" style="font-size:11px" data-i18n="profileTitle">Perfil</p>
       </div>
     </a>

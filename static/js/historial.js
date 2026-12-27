@@ -104,5 +104,12 @@ async function limpiarHistorial() {
 let _histDebounce = null;
 document.getElementById("hist-mac")?.addEventListener("input", () => {
   clearTimeout(_histDebounce);
-  _histDebounce = setTimeout(() => { if (_panelAbierto === "panel-historial") cargarHistorial(); }, 400);
+  _histDebounce = setTimeout(() => { cargarHistorial(); }, 400);
+});
+
+// Se espera a i18n (que emite "langchange" al cargar) para no pintar las claves sin traducir.
+document.addEventListener("langchange", () => {
+  if (!document.getElementById("historial-cards")) return;
+  cargarHistorial();
+  iniciarAutoRefreshHistorial();
 });

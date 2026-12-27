@@ -74,6 +74,7 @@ pub fn crear(estado: Estado) -> Router {
     Router::new()
         .route("/", get(paginas::inicio))
         .route("/confiables", get(paginas::confiables))
+        .route("/historial", get(paginas::historial))
         .route("/perfil", get(paginas::perfil))
         .route("/configuracion", get(paginas::configuracion))
         .route("/notificaciones", get(paginas::notificaciones))

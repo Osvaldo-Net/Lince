@@ -18,9 +18,17 @@
 
 ---
 
+> [!CAUTION]
+> **Lince must NEVER be exposed to the internet.** It is meant for your local network only: do not forward ports
+> on your router or publish it through a proxy or tunnel reachable from outside.
+
 > [!NOTE]
-> **`rust` branch (experimental):** the backend is rewritten in Rust. There is no published image yet; build it with
-> `docker compose -f docker-compose-dev.yml up -d --build`. It uses the same database and environment variables.
+> **This is a learning project.** The backend, previously written in Python, has been rewritten in **Rust with the
+> help of AI**.
+>
+> The images currently published on Docker Hub are **the previous ones, with the Python backend**. An image of the
+> Rust version will be published soon so you can try it. Meanwhile, you can build it from source:
+> `docker compose -f docker-compose-dev.yml up -d --build`
 
 ## What is Lince?
 
@@ -70,7 +78,7 @@ No manual network interface configuration required: Lince **auto-detects** the n
 ## Requirements
 
 - Docker and Docker Compose
-- A **reverse proxy with HTTPS** (Nginx, Caddy, Traefik, Zoraxy, etc.). See [First access](#first-access) for why this is required.
+- A **reverse proxy with HTTPS** (Nginx, Caddy, Traefik, Zoraxy, etc.). Required with the published images, recommended with the Rust version: see [First access](#first-access).
 
 ---
 
@@ -123,13 +131,13 @@ docker compose up -d
 
 ## First access
 
-Lince listens on port **5555**, but **it must be accessed over HTTPS through a reverse proxy** (Nginx, Caddy, Traefik, Zoraxy, etc.):
+Lince listens on port **5555**, and **accessing it over HTTPS through a reverse proxy** is recommended (Nginx, Caddy, Traefik, Zoraxy, etc.):
 
 ```
 https://lince.example.com
 ```
 
-> ⚠️ **A reverse proxy with HTTPS is required.** Lince sets its session cookie with the `Secure` flag, so browsers will refuse to store it over plain HTTP (`http://<server-IP>:5555`). If you try, login will succeed but you'll be sent back to the login page in a loop. The only exception is `http://localhost:5555`, which browsers treat as a secure context.
+> ⚠️ **With the published images (Python backend) an HTTPS reverse proxy is required**, because the session cookie is always marked `Secure` and over `http://<server-IP>:5555` you are sent back to the login page in a loop. The Rust version only marks it when you come in over HTTPS, so plain HTTP also works inside your local network (HTTPS is still recommended).
 >
 > Your reverse proxy must forward the `X-Forwarded-Proto` and `X-Forwarded-Host` headers (see the [Nginx example](#nginx-reverse-proxy-example) below).
 >
@@ -156,13 +164,15 @@ You'll see something like this:
 
 ---
 
-## Side panels
+## Pages
 
-Lince uses slide-in panels instead of cluttering the main view:
+Each section has its own page in the sidebar:
 
 - **History**: connection/disconnection timeline, filterable by MAC and event type
 - **Trusted Devices**: full list with inline name editing, add/remove without reload
-- **Profile**: display name, credentials (email + password), session info
+- **Settings**: network interfaces to scan, session, language and theme
+- **Notifications**: Telegram alerts
+- **Profile**: display name and credentials (email + password)
 
 ---
 
@@ -273,7 +283,7 @@ server {
 ## Troubleshooting
 
 **I log in successfully but I'm sent back to the login page.**
-You are most likely accessing Lince over plain HTTP (`http://<server-IP>:5555`). The session cookie is marked `Secure`, so the browser discards it and every request looks unauthenticated. Access Lince over HTTPS through a reverse proxy (see [First access](#first-access)).
+With the Python images, you are most likely accessing Lince over plain HTTP (`http://<server-IP>:5555`). The session cookie is marked `Secure`, so the browser discards it and every request looks unauthenticated. Access Lince over HTTPS through a reverse proxy (see [First access](#first-access)).
 
 **The SSO redirect goes to the wrong URL or `localhost`.**
 Set `PUBLIC_URL` to the public HTTPS address of your instance and make sure your reverse proxy forwards the `X-Forwarded-Proto` and `X-Forwarded-Host` headers.

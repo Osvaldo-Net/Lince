@@ -46,6 +46,10 @@ document.addEventListener("DOMContentLoaded", () => {
   setInterval(actualizarHora, 1000);
   actualizarHora();
 
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape" && typeof cerrarModal === "function") cerrarModal();
+  });
+
   // ── Cerrar menús con click exterior ──────────────────────────────────────
   document.addEventListener("click", e => {
     ["trustMenu", "histEventoMenu"].forEach(id => {

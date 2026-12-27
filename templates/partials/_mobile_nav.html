@@ -10,10 +10,10 @@
     <i data-lucide="radar"></i>
     <span data-i18n="scan">Escanear</span>
   </button>
-  <button onclick="abrirPanelHistorial()" class="mn-item">
+  <a href="/historial" class="mn-item{% if pagina == 'historial' %} active{% endif %}">
     <i data-lucide="activity"></i>
     <span data-i18n="history">Historial</span>
-  </button>
+  </a>
   <a href="/confiables" class="mn-item{% if pagina == 'confiables' %} active{% endif %}">
       <i data-lucide="shield-check"></i>
       <span data-i18n="filterTrusted">Confiables</span>

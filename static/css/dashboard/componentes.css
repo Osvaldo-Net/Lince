@@ -7,7 +7,7 @@
 
 /* ── Scrollbars ── */
 .custom-scrollbar::-webkit-scrollbar       { width:4px; }
-.custom-scrollbar::-webkit-scrollbar-thumb { background:rgba(100,116,139,.25);border-radius:4px; }
+.custom-scrollbar::-webkit-scrollbar-thumb { background:rgba(100,116,139,.25);border:0;border-radius:4px; }
 .custom-scrollbar::-webkit-scrollbar-track { background:transparent; }
 .no-scroll { -ms-overflow-style:none;scrollbar-width:none; }
 .no-scroll::-webkit-scrollbar { display:none; }
@@ -77,21 +77,8 @@
 .toggle-track.on .toggle-thumb { transform:translateX(14px); }
 
 /* ── Paneles laterales ── */
-.right-panel {
-  position:fixed;top:0;right:0;bottom:0;width:420px;max-width:100vw;background:#fff;
-  border-left:1px solid #e5e7eb;z-index:60;display:flex;flex-direction:column;
-  transform:translateX(100%);transition:transform .3s cubic-bezier(.16,1,.3,1);
-  box-shadow:-12px 0 32px -16px rgba(15,23,42,.12);
-}
-.right-panel.narrow { width:380px; }
-.right-panel.open   { transform:translateX(0); }
-.dark .right-panel  { background:#11141b;border-color:#232838;box-shadow:-12px 0 32px -16px rgba(0,0,0,.5); }
 
-.panel-overlay { position:fixed;inset:0;background:rgba(15,23,42,.18);backdrop-filter:blur(2px);z-index:59;opacity:0;pointer-events:none;transition:opacity .25s; }
-.panel-overlay.show { opacity:1;pointer-events:all; }
 
-.panel-header { display:flex;align-items:flex-start;justify-content:space-between;padding:20px 20px 16px;border-bottom:1px solid #f1f5f9;flex-shrink:0; }
-.dark .panel-header { border-color:#232838; }
 
 /* ── Grid de stats ── */
 .stats-grid { display:grid;gap:1rem;grid-template-columns:repeat(3,minmax(0,1fr)); }
