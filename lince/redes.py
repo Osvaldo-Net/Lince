@@ -18,7 +18,8 @@ def listar_interfaces():
         if nombre == "lo" or nombre.startswith("veth"):
             continue
         for a in d.get("addr_info", []):
-            if a.get("family") != "inet":
+            # Una dirección /32 (IP virtual, VPN) no tiene red que escanear
+            if a.get("family") != "inet" or a["prefixlen"] >= 32:
                 continue
             prefijo = max(a["prefixlen"], PREFIJO_MINIMO)
             red = ipaddress.ip_network(f"{a['local']}/{prefijo}", strict=False)

@@ -128,7 +128,7 @@
   font-size:14px; font-weight:600; color:#fff; background:#2563EB; transition:background-color .15s;
 }
 .pf-btn:hover { background:#1D4ED8; }
-.st-tabs { display:flex; gap:4px; border-bottom:1px solid #eef0f3; overflow-x:auto; }
+.st-tabs { display:flex; gap:4px; border-bottom:1px solid #eef0f3; flex-wrap:wrap; }
 .st-tab  { padding:10px 14px; font-size:14px; font-weight:500; color:#64748b; border-bottom:2px solid transparent; margin-bottom:-1px; white-space:nowrap; }
 .st-tab[aria-selected="true"] { color:#2563EB; border-bottom-color:#2563EB; }
 .dark .st-tabs { border-color:#1f2430; }
