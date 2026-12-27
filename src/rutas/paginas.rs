@@ -10,7 +10,11 @@ fn mostrar(app: &Estado, sesion: &Sesion, plantilla: &str, pagina: &str, datos: 
     let Some(usuario) = sesion.usuario() else {
         return Redirect::to("/login").into_response();
     };
+    // El nombre se envía ya puesto: si lo pintara el JavaScript, parpadearía.
+    let visible = app.db.usuario(&usuario).ok().flatten().map(|u| u.nombre_display);
+    let nombre_usuario = visible.filter(|n| !n.is_empty()).unwrap_or_else(|| usuario.clone());
     let contexto = context! {
+        nombre_usuario => nombre_usuario,
         pagina => pagina,
         session_timeout => app.db.session_timeout(),
         usuario_actual => usuario,
@@ -34,6 +38,10 @@ pub async fn confiables(State(app): State<Estado>, Extension(s): Extension<Sesio
         .collect();
     let datos = context! { lista_confiables => lista };
     mostrar(&app, &s, "paginas/confiables.html", "confiables", datos)
+}
+
+pub async fn historial(State(app): State<Estado>, Extension(s): Extension<Sesion>) -> Response {
+    mostrar(&app, &s, "paginas/historial.html", "historial", context! {})
 }
 
 pub async fn perfil(State(app): State<Estado>, Extension(s): Extension<Sesion>) -> Response {

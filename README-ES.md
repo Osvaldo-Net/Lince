@@ -17,9 +17,16 @@
 
 ---
 
+> [!CAUTION]
+> **Lince NUNCA debe exponerse a internet.** Está pensado solo para tu red local: no abras puertos en el router
+> ni lo publiques con un proxy o túnel accesible desde fuera.
+
 > [!NOTE]
-> **Rama `rust` (experimental):** el backend está reescrito en Rust. Aún no hay imagen publicada; constrúyela con
-> `docker compose -f docker-compose-dev.yml up -d --build`. Usa la misma base de datos y las mismas variables de entorno.
+> **Proyecto con fines de aprendizaje.** El backend, antes en Python, se ha reescrito en **Rust con ayuda de IA**.
+>
+> Las imágenes publicadas actualmente en Docker Hub son **las anteriores, con backend en Python**. Pronto se publicará
+> una imagen de la versión en Rust para que puedas probarla. Mientras tanto, puedes construirla desde el código:
+> `docker compose -f docker-compose-dev.yml up -d --build`
 
 ## ¿Qué es Lince?
 
@@ -79,7 +86,7 @@ No requiere configuración manual de interfaz de red: Lince **detecta automátic
 ## Requisitos
 
 - Docker y Docker Compose
-- Un **proxy inverso con HTTPS** (Nginx, Caddy, Traefik, Zoraxy, etc.). Consulta [Primer acceso](#primer-acceso) para ver por qué es necesario.
+- Un **proxy inverso con HTTPS** (Nginx, Caddy, Traefik, Zoraxy, etc.). Obligatorio con las imágenes publicadas y recomendado con la versión en Rust: consulta [Primer acceso](#primer-acceso).
 
 ---
 
@@ -132,13 +139,13 @@ docker compose up -d
 
 ## Primer acceso
 
-Lince escucha en el puerto **5555**, pero **debe accederse por HTTPS a través de un proxy inverso** (Nginx, Caddy, Traefik, Zoraxy, etc.):
+Lince escucha en el puerto **5555**, y se recomienda **acceder por HTTPS a través de un proxy inverso** (Nginx, Caddy, Traefik, Zoraxy, etc.):
 
 ```
 https://lince.example.com
 ```
 
-> ⚠️ **Es obligatorio usar un proxy inverso con HTTPS.** Lince marca su cookie de sesión con el flag `Secure`, por lo que los navegadores se negarán a guardarla sobre HTTP plano (`http://<IP-del-servidor>:5555`). Si lo intentas, el inicio de sesión será exitoso pero volverás a la página de login en un bucle. La única excepción es `http://localhost:5555`, que los navegadores tratan como un contexto seguro.
+> ⚠️ **Con las imágenes publicadas (backend en Python) es obligatorio un proxy inverso con HTTPS**, porque la cookie de sesión siempre se marca como `Secure` y sobre `http://<IP-del-servidor>:5555` volverás al login en bucle. La versión en Rust solo la marca cuando entras por HTTPS, así que también funciona por HTTP dentro de tu red local (aunque HTTPS sigue siendo lo recomendable).
 >
 > Tu proxy inverso debe reenviar los encabezados `X-Forwarded-Proto` y `X-Forwarded-Host` (consulta el [ejemplo de Nginx](#ejemplo-de-proxy-inverso-nginx) más abajo).
 >
@@ -165,13 +172,15 @@ Verás algo como esto:
 
 ---
 
-## Paneles laterales
+## Páginas
 
-Lince utiliza paneles deslizantes en lugar de saturar la vista principal:
+Cada apartado tiene su propia página en el menú lateral:
 
 - **Historial**: cronología de conexión/desconexión, filtrable por MAC y tipo de evento
 - **Dispositivos confiables**: lista completa con edición de nombre en línea, añadir/eliminar sin recargar
-- **Perfil**: nombre visible, credenciales (correo + contraseña), información de sesión
+- **Configuración**: interfaces de red a escanear, sesión, idioma y tema
+- **Notificaciones**: alertas por Telegram
+- **Perfil**: nombre visible y credenciales (correo + contraseña)
 
 ---
 
@@ -282,7 +291,7 @@ server {
 ## Solución de problemas
 
 **Inicio sesión correctamente pero me devuelve a la página de login.**
-Lo más probable es que estés accediendo a Lince por HTTP plano (`http://<IP-del-servidor>:5555`). La cookie de sesión está marcada como `Secure`, así que el navegador la descarta y cada petición parece no autenticada. Accede a Lince por HTTPS a través de un proxy inverso (consulta [Primer acceso](#primer-acceso)).
+Con las imágenes en Python, lo más probable es que estés accediendo a Lince por HTTP plano (`http://<IP-del-servidor>:5555`). La cookie de sesión está marcada como `Secure`, así que el navegador la descarta y cada petición parece no autenticada. Accede a Lince por HTTPS a través de un proxy inverso (consulta [Primer acceso](#primer-acceso)).
 
 **La redirección de SSO va a una URL incorrecta o a `localhost`.**
 Define `PUBLIC_URL` con la dirección HTTPS pública de tu instancia y asegúrate de que tu proxy inverso reenvíe los encabezados `X-Forwarded-Proto` y `X-Forwarded-Host`.

@@ -6,6 +6,7 @@
   <script src="{{ url_for('static', filename='js/tailwind/dashboard.js') }}"></script>
   <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard/base.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard/componentes.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard/historial.css') }}">
 {% endblock %}
 
 {% block body %}
@@ -22,7 +23,6 @@
     </svg>
   </button>
   <div id="overlay" class="fixed inset-0 bg-black/20 backdrop-blur-sm z-40 hidden sm:hidden"></div>
-  <div id="panel-overlay" class="panel-overlay"></div>
 
   {% include "partials/_sidebar.html" %}
   {% include "partials/_mobile_nav.html" %}
@@ -34,7 +34,6 @@
     </div>
   </main>
 
-  {% include "partials/_panel_historial.html" %}
   {% block modales %}{% endblock %}
 
   <div id="notificacion" class="fixed bottom-20 sm:bottom-5 right-5 hidden px-4 py-3 rounded-xl shadow-xl border text-xs font-medium z-[70] max-w-xs w-full transition-all duration-300"></div>
@@ -45,7 +44,6 @@
   <script src="{{ url_for('static', filename='js/notificaciones.js') }}"></script>
   <script src="{{ url_for('static', filename='js/dispositivos/tabla.js') }}"></script>
   <script src="{{ url_for('static', filename='js/sesion.js') }}"></script>
-  <script src="{{ url_for('static', filename='js/paneles.js') }}"></script>
   <script src="{{ url_for('static', filename='js/perfil.js') }}"></script>
   <script src="{{ url_for('static', filename='js/historial.js') }}"></script>
   {% block scripts %}{% endblock %}
