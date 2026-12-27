@@ -11,8 +11,5 @@
 .nav-danger:hover { background:rgba(244,63,94,.1); color:#fda4af; }
 .nav-scan { background:rgba(59,130,246,.12); color:#93C5FD; }
 .nav-scan:hover { background:rgba(59,130,246,.2); color:#BFDBFE; }
-#langMenu { background:#161a24; border-color:rgba(255,255,255,.08); }
-#langMenu .dropdown-item { color:#e2e8f0; }
-#langMenu .dropdown-item:hover { background:rgba(255,255,255,.06); }
 .nav-item.active { background:rgba(255,255,255,.09); color:#f1f5f9; }
 .nav-section { padding:18px 12px 6px; font-size:11px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:#64748b; }

@@ -128,3 +128,14 @@
   font-size:14px; font-weight:600; color:#fff; background:#2563EB; transition:background-color .15s;
 }
 .pf-btn:hover { background:#1D4ED8; }
+.st-tabs { display:flex; gap:4px; border-bottom:1px solid #eef0f3; overflow-x:auto; }
+.st-tab  { padding:10px 14px; font-size:14px; font-weight:500; color:#64748b; border-bottom:2px solid transparent; margin-bottom:-1px; white-space:nowrap; }
+.st-tab[aria-selected="true"] { color:#2563EB; border-bottom-color:#2563EB; }
+.dark .st-tabs { border-color:#1f2430; }
+.dark .st-tab[aria-selected="true"] { color:#60A5FA; border-bottom-color:#60A5FA; }
+.st-tabs + [data-panel] > .st-row:first-child, [data-panel] > .st-row:first-child { border-top:0; }
+.st-option { display:inline-flex; align-items:center; gap:9px; height:40px; padding:0 16px; border-radius:10px; font-size:14px; font-weight:500; border:1px solid #e5e7eb; }
+.st-option[aria-pressed="true"] { border-color:#2563EB; background:#EFF6FF; color:#1D4ED8; }
+.dark .st-option { border-color:#262b38; }
+.dark .st-option[aria-pressed="true"] { border-color:#3B82F6; background:rgba(59,130,246,.12); color:#93C5FD; }
+.st-actions[hidden] { display:none; }

@@ -123,7 +123,7 @@
   "loginButton":           "Se connecter",
   "loginErrorCredentials": "Utilisateur ou mot de passe incorrect",
   "sessionExpiredMsg":     "Session expirée. Veuillez vous reconnecter.",
-  "themeLight":            "Mode clair",
+  "themeLight":            "Clair",
   "cfgTelegramTestOk":     "Message envoyé avec succès",
   "cfgTelegramTestFail":   "Erreur Telegram",
   "cfgTelegramNotSet":     "Token ou Chat ID non configuré",
@@ -147,12 +147,20 @@
   "home": "Accueil",
   "notifications": "Notifications",
   "notificationsSubtitle": "Alertes lorsqu'un appareil non fiable apparaît",
-  "settingsSubtitle": "Analyse réseau et session",
+  "settingsSubtitle": "Réseau, session et apparence",
   "profileSubtitle": "Vos informations et identifiants de connexion",
   "cfgInterfaces": "Interfaces réseau",
   "cfgInterfacesDesc": "Cochez les réseaux à analyser. Si aucun n'est coché, le choix est automatique.",
 
   "trustedList": "Vos appareils",
   "trustedEmpty": "Aucun appareil fiable pour le moment.",
-  "telegramDesc": "Créez un bot avec @BotFather et collez ici son jeton et l'ID du chat."
+  "telegramDesc": "Créez un bot avec @BotFather et collez ici son jeton et l'ID du chat.",
+  "tabNetwork": "Réseau",
+  "tabSession": "Session",
+  "tabAppearance": "Apparence",
+  "language": "Langue",
+  "languageDesc": "Également utilisée pour les alertes Telegram.",
+  "theme": "Thème",
+  "themeDesc": "Enregistré dans ce navigateur.",
+  "themeDark": "Sombre"
 }

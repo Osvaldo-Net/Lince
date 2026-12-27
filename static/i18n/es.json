@@ -123,7 +123,7 @@
   "loginButton":           "Ingresar",
   "loginErrorCredentials": "Usuario o contraseña incorrectos",
   "sessionExpiredMsg":     "Sesión expirada. Vuelve a iniciar sesión.",
-  "themeLight":            "Modo claro",
+  "themeLight":            "Claro",
 
   "cfgTelegramTestOk":     "Mensaje enviado correctamente",
   "cfgTelegramTestFail":   "Error en Telegram",
@@ -148,12 +148,20 @@
   "home": "Inicio",
   "notifications": "Notificaciones",
   "notificationsSubtitle": "Alertas cuando aparece un dispositivo no confiable",
-  "settingsSubtitle": "Escaneo de red y sesión",
+  "settingsSubtitle": "Red, sesión y apariencia",
   "profileSubtitle": "Tus datos y credenciales de acceso",
   "cfgInterfaces": "Interfaces de red",
   "cfgInterfacesDesc": "Marca las redes que quieres escanear. Sin ninguna marcada se elige automáticamente.",
 
   "trustedList": "Tus dispositivos",
   "trustedEmpty": "Aún no hay dispositivos confiables.",
-  "telegramDesc": "Crea un bot con @BotFather y pega aquí su token y el ID del chat."
+  "telegramDesc": "Crea un bot con @BotFather y pega aquí su token y el ID del chat.",
+  "tabNetwork": "Red",
+  "tabSession": "Sesión",
+  "tabAppearance": "Apariencia",
+  "language": "Idioma",
+  "languageDesc": "También se usa en las alertas de Telegram.",
+  "theme": "Tema",
+  "themeDesc": "Se guarda en este navegador.",
+  "themeDark": "Oscuro"
 }

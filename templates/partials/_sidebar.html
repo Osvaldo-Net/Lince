@@ -48,35 +48,6 @@
       <span data-i18n="notifications">Notificaciones</span>
     </a>
 
-    <!-- Idioma -->
-    <div class="relative">
-      <button id="langBtn" class="nav-item justify-between">
-        <div class="flex items-center gap-3">
-          <span id="langFlag" class="fi fi-es rounded-sm flex-shrink-0" style="width:18px;height:13px"></span>
-          <span id="langLabel">Español</span>
-        </div>
-        <i data-lucide="chevron-down" style="width:16px;height:16px;opacity:.6"></i>
-      </button>
-      <div id="langMenu" class="dropdown-menu hidden">
-        <button onclick="setLang('es')" class="dropdown-item"><span class="fi fi-es w-3.5 h-2.5 rounded-sm"></span> Español</button>
-        <button onclick="setLang('en')" class="dropdown-item"><span class="fi fi-us w-3.5 h-2.5 rounded-sm"></span> English</button>
-        <button onclick="setLang('fr')" class="dropdown-item"><span class="fi fi-fr w-3.5 h-2.5 rounded-sm"></span> Français</button>
-      </div>
-    </div>
-
-    <!-- Modo oscuro -->
-    <div class="nav-item justify-between" style="cursor:default">
-      <div class="flex items-center gap-3">
-        <i id="icono-luna" data-lucide="moon"></i>
-        <i id="icono-sol" data-lucide="sun" class="hidden"></i>
-        <span data-i18n="changeTheme">Modo oscuro</span>
-      </div>
-      <button onclick="toggleDarkMode()" aria-label="Modo oscuro"
-        class="relative w-9 h-5 rounded-full bg-slate-600 dark:bg-brand-500 transition-colors flex-shrink-0">
-        <span class="absolute top-[3px] left-[3px] w-[14px] h-[14px] rounded-full bg-white transition-transform duration-200 dark:translate-x-4"></span>
-      </button>
-    </div>
-
   </nav>
 
   <!-- Bottom -->

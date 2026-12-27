@@ -81,7 +81,25 @@ async function testTelegram() {
 
 function setIntervalo(val) { campo("cfg-intervalo").value = val; }
 
+// ── Pestañas (la activa queda en la URL: /configuracion#apariencia) ────────
+function mostrarPestana() {
+  const tabs = [...document.querySelectorAll("[data-tab]")];
+  if (!tabs.length) return;
+  const pedida = location.hash.slice(1);
+  const activa = tabs.some(b => b.dataset.tab === pedida) ? pedida : tabs[0].dataset.tab;
+  tabs.forEach(b => b.setAttribute("aria-selected", b.dataset.tab === activa));
+  document.querySelectorAll("[data-panel]").forEach(p => { p.hidden = p.dataset.panel !== activa; });
+  // Idioma y tema se aplican al momento: no necesitan "Guardar"
+  campo("cfg-acciones").hidden = activa === "apariencia";
+}
+
 document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll("[data-tab]").forEach(b => b.addEventListener("click", () => {
+    history.replaceState(null, "", `#${b.dataset.tab}`);
+    mostrarPestana();
+  }));
+  window.addEventListener("hashchange", mostrarPestana);
+  mostrarPestana();
   cargarConfig();
   cargarInterfaces();
 });

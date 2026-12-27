@@ -123,7 +123,7 @@
   "loginButton":           "Sign in",
   "loginErrorCredentials": "Incorrect username or password",
   "sessionExpiredMsg":     "Session expired. Please sign in again.",
-  "themeLight":            "Light mode",
+  "themeLight":            "Light",
   "cfgTelegramTestOk":     "Message sent successfully",
   "cfgTelegramTestFail":   "Telegram error",
   "cfgTelegramNotSet":     "Token or Chat ID not configured",
@@ -147,12 +147,20 @@
   "home": "Home",
   "notifications": "Notifications",
   "notificationsSubtitle": "Alerts when an untrusted device shows up",
-  "settingsSubtitle": "Network scanning and session",
+  "settingsSubtitle": "Network, session and appearance",
   "profileSubtitle": "Your details and sign-in credentials",
   "cfgInterfaces": "Network interfaces",
   "cfgInterfacesDesc": "Check the networks you want to scan. With none checked, one is chosen automatically.",
 
   "trustedList": "Your devices",
   "trustedEmpty": "No trusted devices yet.",
-  "telegramDesc": "Create a bot with @BotFather and paste its token and the chat ID here."
+  "telegramDesc": "Create a bot with @BotFather and paste its token and the chat ID here.",
+  "tabNetwork": "Network",
+  "tabSession": "Session",
+  "tabAppearance": "Appearance",
+  "language": "Language",
+  "languageDesc": "Also used in Telegram alerts.",
+  "theme": "Theme",
+  "themeDesc": "Saved in this browser.",
+  "themeDark": "Dark"
 }
