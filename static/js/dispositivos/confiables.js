@@ -10,13 +10,13 @@ function htmlLiConfiable(mac) {
     <div class="flex-1 min-w-0">
       <div class="flex items-center gap-1.5">
         <p class="nombre-confiable font-medium text-solid truncate" style="font-size:14px">${t("noName")}</p>
-        <button onclick="editarNombreConfiable('${esc(mac)}')" aria-label="Editar nombre" class="opacity-0 group-hover:opacity-100 focus:opacity-100 text-slate-300 hover:text-slate-600 dark:hover:text-slate-300 transition flex-shrink-0">
+        <button onclick="editarNombreConfiable('${esc(mac)}')" aria-label="Editar nombre" class="p-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 transition flex-shrink-0">
           <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
         </button>
       </div>
       <p class="tabular-nums text-slate-400 mt-0.5" style="font-size:12px">${esc(mac)}</p>
     </div>
-    <button onclick="eliminarMAC('${esc(mac)}')" aria-label="Eliminar" class="text-slate-300 hover:text-rose-500 transition p-1 flex-shrink-0">
+    <button onclick="eliminarMAC('${esc(mac)}')" aria-label="Eliminar" class="text-slate-400 hover:text-rose-500 transition p-1 flex-shrink-0">
       <i data-lucide="trash-2" class="w-4 h-4"></i>
     </button>`;
 }

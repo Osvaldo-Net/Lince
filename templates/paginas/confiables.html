@@ -37,13 +37,13 @@
                       {{ item.nombre if item.nombre else 'Sin nombre' }}
                     </p>
                     <button onclick="editarNombreConfiable('{{ item.mac }}')" aria-label="Editar nombre"
-                      class="opacity-0 group-hover:opacity-100 focus:opacity-100 text-slate-300 hover:text-slate-600 dark:hover:text-slate-300 transition flex-shrink-0">
+                      class="p-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 transition flex-shrink-0">
                       <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
                     </button>
                   </div>
                   <p class="tabular-nums text-slate-400 mt-0.5" style="font-size:12px">{{ item.mac }}</p>
                 </div>
-                <button onclick="eliminarMAC('{{ item.mac }}')" aria-label="Eliminar" class="text-slate-300 hover:text-rose-500 transition p-1 flex-shrink-0">
+                <button onclick="eliminarMAC('{{ item.mac }}')" aria-label="Eliminar" class="text-slate-400 hover:text-rose-500 transition p-1 flex-shrink-0">
                   <i data-lucide="trash-2" class="w-4 h-4"></i>
                 </button>
               </li>
