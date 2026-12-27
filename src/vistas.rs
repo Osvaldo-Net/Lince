@@ -5,11 +5,21 @@ use axum::{
     response::{Html, IntoResponse, Response},
 };
 use minijinja::{value::Kwargs, Environment, Error, ErrorKind, Value};
+use std::{
+    sync::OnceLock,
+    time::{SystemTime, UNIX_EPOCH},
+};
+
+/// Cambia en cada arranque: así, al actualizar, el navegador no sigue usando el JS o CSS anterior.
+fn version() -> u64 {
+    static VERSION: OnceLock<u64> = OnceLock::new();
+    *VERSION.get_or_init(|| SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |d| d.as_secs()))
+}
 
 /// Equivalente de `url_for` para los pocos destinos que usan las plantillas.
 fn url_for(destino: &str, args: Kwargs) -> Result<String, Error> {
     let url = match destino {
-        "static" => format!("/static/{}", args.get::<&str>("filename")?),
+        "static" => format!("/static/{}?v={}", args.get::<&str>("filename")?, version()),
         "acceso.cambiar_credenciales" => "/cambiar-credenciales".into(),
         _ => return Err(Error::new(ErrorKind::InvalidOperation, format!("url_for desconocida: {destino}"))),
     };

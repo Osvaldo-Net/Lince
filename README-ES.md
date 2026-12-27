@@ -315,6 +315,8 @@ El registro de accesos se almacena en:
 
 ## Sobre este proyecto
 
+> Los estilos van precompilados: si añades clases de Tailwind, ejecuta `sh tailwind/compilar.sh` (requiere Node).
+
 Lince es un proyecto de afición, construido en mi tiempo libre por interés personal en redes, ciberseguridad y homelabs. Se desarrolla con ayuda de herramientas de IA, lo que agiliza el proceso y me permite experimentar más, pero cada función se prueba y se refina a mano antes de publicarse.
 
 No hay ningún objetivo comercial detrás; solo la diversión de construir algo útil para mi propia red doméstica, y compartirlo por si también te resulta útil a ti.
