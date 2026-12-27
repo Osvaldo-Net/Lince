@@ -6,10 +6,6 @@ function _syncNombreUI(nombre) {
   if (disp) disp.textContent = nombre;
 }
 
-fetch("/api/perfil").then(r => r.json()).then(data => {
-  if (data.nombre_display) _syncNombreUI(data.nombre_display);
-}).catch(() => {});
-
 // Mensajes inline de los formularios del perfil
 function _mostrarMsg(el, ok, texto) {
   if (!el) return;
@@ -19,8 +15,7 @@ function _mostrarMsg(el, ok, texto) {
   el.classList.remove("hidden");
 }
 
-function abrirPerfil() {
-  abrirPanel("panel-perfil");
+function cargarPerfil() {
   fetch("/api/perfil").then(r => r.json()).then(data => {
     const inp = document.getElementById("cfg-display-name");
     if (inp) inp.value = data.nombre_display || "";
@@ -78,3 +73,6 @@ async function guardarCredenciales() {
     _mostrarMsg(msg, false, `✕ ${t("cfgCredError")}`);
   }
 }
+
+// En la página de perfil se rellena todo; en el resto, solo el nombre lateral.
+document.addEventListener("DOMContentLoaded", cargarPerfil);

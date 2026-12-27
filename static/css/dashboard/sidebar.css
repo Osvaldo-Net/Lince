@@ -14,3 +14,4 @@
 #langMenu { background:#161a24; border-color:rgba(255,255,255,.08); }
 #langMenu .dropdown-item { color:#e2e8f0; }
 #langMenu .dropdown-item:hover { background:rgba(255,255,255,.06); }
+.nav-item.active { background:rgba(255,255,255,.09); color:#f1f5f9; }

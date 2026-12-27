@@ -2,6 +2,10 @@
 <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard/mobile-nav.css') }}">
 
 <nav id="mobile-nav" class="justify-around items-center sm:hidden">
+  <a href="/" class="mn-item{% if pagina == 'inicio' %} active{% endif %}">
+      <i data-lucide="layout-dashboard"></i>
+      <span data-i18n="home">Inicio</span>
+    </a>
   <button onclick="escanearAhora()" class="mn-item mn-primary">
     <i data-lucide="radar"></i>
     <span data-i18n="scan">Escanear</span>
@@ -10,16 +14,12 @@
     <i data-lucide="activity"></i>
     <span data-i18n="history">Historial</span>
   </button>
-  <button onclick="abrirPanelConfiables()" class="mn-item">
-    <i data-lucide="shield-check"></i>
-    <span data-i18n="trustedDevices">Confiables</span>
-  </button>
-  <button onclick="abrirConfig()" class="mn-item">
-    <i data-lucide="settings"></i>
-    <span data-i18n="settings">Config</span>
-  </button>
-  <button onclick="abrirPerfil()" class="mn-item">
-    <i data-lucide="user"></i>
-    <span data-i18n="profileTitle">Perfil</span>
-  </button>
+  <a href="/confiables" class="mn-item{% if pagina == 'confiables' %} active{% endif %}">
+      <i data-lucide="shield-check"></i>
+      <span data-i18n="filterTrusted">Confiables</span>
+    </a>
+  <a href="/perfil" class="mn-item{% if pagina == 'perfil' %} active{% endif %}">
+      <i data-lucide="user"></i>
+      <span data-i18n="profileTitle">Perfil</span>
+    </a>
 </nav>

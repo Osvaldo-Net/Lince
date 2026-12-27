@@ -143,5 +143,13 @@
   "credReqDigit": "Número",
   "credReqSymbol": "Símbolo especial (!@#…)",
   "credMatch": "Las contraseñas coinciden",
-  "credNoMatch": "Las contraseñas no coinciden"
+  "credNoMatch": "Las contraseñas no coinciden",
+
+  "home": "Inicio",
+  "notifications": "Notificaciones",
+  "notificationsSubtitle": "Alertas cuando aparece un dispositivo no confiable",
+  "settingsSubtitle": "Escaneo de red y sesión",
+  "profileSubtitle": "Tus datos y credenciales de acceso",
+  "cfgInterfaces": "Interfaces de red",
+  "cfgInterfacesDesc": "Marca las redes que quieres escanear. Sin ninguna marcada se elige automáticamente."
 }

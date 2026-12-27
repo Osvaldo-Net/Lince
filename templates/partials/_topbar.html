@@ -12,8 +12,21 @@
     </button>
   </div>
 
+  <!-- Ajustes -->
+  <nav class="flex justify-end gap-2 sm:mb-3" aria-label="Ajustes">
+    <a href="/configuracion" class="tb-link{% if pagina == 'configuracion' %} active{% endif %}">
+      <i data-lucide="settings"></i>
+      <span data-i18n="settings">Configuración</span>
+    </a>
+    <a href="/notificaciones" class="tb-link{% if pagina == 'notificaciones' %} active{% endif %}">
+      <i data-lucide="bell"></i>
+      <span data-i18n="notifications">Notificaciones</span>
+    </a>
+  </nav>
+
+  {% if pagina == 'inicio' %}
   <!-- Filtros -->
-  <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+  <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-3 sm:mt-0">
     <div class="relative">
       <i data-lucide="search" class="tb-icon"></i>
       <input id="filtro-nombre" type="text" data-i18n="filterName" placeholder="Filtrar por nombre" class="tb-input" />
@@ -37,4 +50,5 @@
       </div>
     </div>
   </div>
+  {% endif %}
 </div>

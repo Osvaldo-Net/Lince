@@ -21,20 +21,20 @@
       <span data-i18n="scan">Escanear</span>
     </button>
 
+    <a href="/" class="nav-item{% if pagina == 'inicio' %} active{% endif %}">
+      <i data-lucide="layout-dashboard"></i>
+      <span data-i18n="home">Inicio</span>
+    </a>
+
     <button onclick="abrirPanelHistorial()" class="nav-item">
       <i data-lucide="activity"></i>
       <span data-i18n="history">Historial</span>
     </button>
 
-    <button onclick="abrirPanelConfiables()" class="nav-item">
+    <a href="/confiables" class="nav-item{% if pagina == 'confiables' %} active{% endif %}">
       <i data-lucide="shield-check"></i>
       <span data-i18n="trustedDevices">Dispositivos Confiables</span>
-    </button>
-
-    <button onclick="abrirConfig()" class="nav-item">
-      <i data-lucide="settings"></i>
-      <span data-i18n="settings">Configuración</span>
-    </button>
+    </a>
 
     <!-- Idioma -->
     <div class="relative pt-3">
@@ -75,7 +75,7 @@
       <p id="horaActual-date" class="text-slate-500 tabular-nums leading-none" style="font-size:11px"></p>
     </div>
 
-    <button onclick="abrirPerfil()" class="nav-item group">
+    <a href="/perfil" class="nav-item group{% if pagina == 'perfil' %} active{% endif %}">
       <div class="w-7 h-7 rounded-full bg-white/10 flex items-center justify-center flex-shrink-0">
         <i data-lucide="user" class="text-white" style="width:14px;height:14px"></i>
       </div>
@@ -83,7 +83,7 @@
         <p id="sidebar-user-name" class="truncate font-semibold leading-none text-slate-100" style="font-size:13px">{{ usuario_actual }}</p>
         <p class="text-slate-500 leading-none mt-1 font-normal" style="font-size:11px" data-i18n="profileTitle">Perfil</p>
       </div>
-    </button>
+    </a>
 
     <a href="/logout" class="nav-item nav-danger">
       <i data-lucide="log-out"></i>

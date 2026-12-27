@@ -1,20 +1,14 @@
-{# _panel_confiables.html — Panel lateral: MACs de confianza #}
-<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard/panel-confiables.css') }}">
+{% extends "app.html" %}
 
-<div id="panel-confiables" class="right-panel narrow" aria-label="Confiables">
-  <div class="panel-header">
-    <div>
-      <h2 class="font-display font-bold text-solid" style="font-size:18px;letter-spacing:-.02em" data-i18n="trustedDevices">Dispositivos Confiables</h2>
-      <p class="text-slate-400 dark:text-slate-500 mt-1" style="font-size:13px" data-i18n="trustedSubtitle">MACs marcadas como de confianza</p>
-    </div>
-    <button onclick="cerrarPanelConfiables()" aria-label="Cerrar"
-      class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-dark3 transition">
-      <i data-lucide="x" class="w-4 h-4"></i>
-    </button>
-  </div>
-
+{% block contenido %}
+      <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard/confiables.css') }}">
+      <header>
+        <h1 class="font-display font-bold text-solid" style="font-size:24px;letter-spacing:-.02em" data-i18n="trustedDevices">Dispositivos Confiables</h1>
+        <p class="text-slate-400 dark:text-slate-500 mt-1" style="font-size:14px" data-i18n="trustedSubtitle">MACs marcadas como de confianza</p>
+      </header>
+      <div class="w-full space-y-6">
   <!-- Agregar MAC -->
-  <div class="px-5 py-4 border-b border-slate-100 dark:border-slate-800/60">
+  <div class="card p-5">
     <p class="text-slate-600 dark:text-slate-300 mb-2 font-semibold" style="font-size:14px" data-i18n="addTrusted">Agregar MAC confiable</p>
     <form id="form-agregar" class="flex gap-2">
       <input type="text" id="input-mac" placeholder="00:1A:2B:3C:4D:5E" required
@@ -23,8 +17,7 @@
     </form>
   </div>
 
-  <!-- Lista -->
-  <ul id="lista-macs" class="flex-1 overflow-y-auto custom-scrollbar px-5 py-4 space-y-2">
+        <ul id="lista-macs" class="grid gap-2 md:grid-cols-2 xl:grid-cols-3">
     {% for item in lista_confiables %}
     <li data-mac="{{ item.mac|lower }}"
       class="flex items-center gap-3 px-3.5 py-3 rounded-[10px] border border-slate-200/80 dark:border-slate-800/60 hover:bg-slate-50 dark:hover:bg-dark3/40 transition group">
@@ -47,4 +40,9 @@
     </li>
     {% endfor %}
   </ul>
-</div>
+      </div>
+{% endblock %}
+
+{% block scripts %}
+  <script src="{{ url_for('static', filename='js/dispositivos/confiables.js') }}"></script>
+{% endblock %}

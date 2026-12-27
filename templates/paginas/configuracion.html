@@ -1,0 +1,74 @@
+{% extends "app.html" %}
+
+{% block contenido %}
+      <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard/ajustes.css') }}">
+      <header>
+        <h1 class="font-display font-bold text-solid" style="font-size:24px;letter-spacing:-.02em" data-i18n="settings">Configuración</h1>
+        <p class="text-slate-400 dark:text-slate-500 mt-1" style="font-size:14px" data-i18n="settingsSubtitle">Escaneo de red y sesión</p>
+      </header>
+      <div class="w-full grid gap-6 lg:grid-cols-2 xl:grid-cols-3 items-start">
+        <!-- Interfaces de red -->
+        <div class="card px-6 py-5">
+          <div class="flex items-center gap-2.5 mb-2 text-solid">
+            <i data-lucide="network" class="w-4 h-4 text-slate-400"></i>
+            <span class="cfg-title" data-i18n="cfgInterfaces">Interfaces de red</span>
+          </div>
+          <p class="cfg-hint mb-3.5" data-i18n="cfgInterfacesDesc">Marca las redes que quieres escanear. Sin ninguna marcada se elige automáticamente.</p>
+          <div id="cfg-interfaces" class="space-y-2"></div>
+        </div>
+
+      <!-- Monitoreo -->
+      <div class="card px-6 py-5">
+        <div class="flex items-center gap-2.5 mb-4 text-solid">
+          <i data-lucide="timer" class="w-4 h-4 text-slate-400"></i>
+          <span class="cfg-title" data-i18n="cfgMonitoring">Monitoreo de red</span>
+        </div>
+        <label class="cfg-label">
+          <span data-i18n="cfgInterval">Intervalo de escaneo</span>
+          <span class="cfg-hint ml-1" data-i18n="cfgIntervalMin">(mín. 30s)</span>
+        </label>
+        <div class="flex items-center gap-2.5 mb-3">
+          <input id="cfg-intervalo" type="number" min="30" max="3600" value="120"
+            class="cfg-input tabular-nums" style="width:88px" inputmode="numeric" />
+          <span class="cfg-hint" style="font-size:13px" data-i18n="cfgIntervalUnit">seg</span>
+        </div>
+        <div class="flex gap-2 flex-wrap">
+          <button onclick="setIntervalo(30)"  class="cfg-chip">30s</button>
+          <button onclick="setIntervalo(60)"  class="cfg-chip">1 min</button>
+          <button onclick="setIntervalo(120)" class="cfg-chip">2 min</button>
+          <button onclick="setIntervalo(300)" class="cfg-chip">5 min</button>
+          <button onclick="setIntervalo(600)" class="cfg-chip">10 min</button>
+        </div>
+      </div>
+
+      <!-- Sesión -->
+      <div class="card px-6 py-5">
+        <div class="flex items-center gap-2.5 mb-4 text-solid">
+          <i data-lucide="shield" class="w-4 h-4 text-slate-400"></i>
+          <span class="cfg-title" data-i18n="cfgSession">Tiempo de sesión</span>
+        </div>
+        <div class="flex items-center gap-2.5 mb-3">
+          <input id="cfg-session" type="number" min="0.083" max="24" step="0.5" value="8"
+            class="cfg-input tabular-nums" style="width:88px" inputmode="decimal" />
+          <span class="cfg-hint" style="font-size:13px" data-i18n="cfgSessionUnit">horas</span>
+        </div>
+        <div class="flex gap-2 flex-wrap mb-3.5">
+          <button onclick="document.getElementById('cfg-session').value=0.5" class="cfg-chip">30 min</button>
+          <button onclick="document.getElementById('cfg-session').value=1"   class="cfg-chip">1h</button>
+          <button onclick="document.getElementById('cfg-session').value=4"   class="cfg-chip">4h</button>
+          <button onclick="document.getElementById('cfg-session').value=8"   class="cfg-chip">8h</button>
+        </div>
+        <p class="cfg-hint" data-i18n="cfgSessionDesc">
+          La sesión se cierra automáticamente tras el tiempo configurado de inactividad.
+        </p>
+      </div>
+
+        <button onclick="guardarConfig()"
+          class="justify-self-start lg:col-span-2 xl:col-span-3 px-4 py-2 font-semibold text-white rounded-[10px] bg-brand-500 hover:bg-brand-600 transition-colors"
+          style="font-size:14px" data-i18n="cfgSave">Guardar cambios</button>
+      </div>
+{% endblock %}
+
+{% block scripts %}
+  <script src="{{ url_for('static', filename='js/configuracion.js') }}"></script>
+{% endblock %}

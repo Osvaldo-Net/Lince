@@ -2,6 +2,7 @@
 import logging, re, requests, socket, subprocess, threading, time
 from .datos import *
 from .historial import guardar_historial
+from .redes import interfaces_elegidas, listar_interfaces
 from .telegram import enviar_telegram
 
 CACHE_RESULTADO   = []
@@ -30,41 +31,64 @@ def obtener_red_local():
         ip = s.getsockname()[0]
     return f"{ip}/24"
 
-def escanear_red():
-    red        = obtener_red_local()
-    ahora      = time.time()
-    confiables = obtener_confiables()
+def redes_a_escanear():
+    """Lista de (interfaz, red). Interfaz None = elección automática."""
+    elegidas = interfaces_elegidas()
+    if not elegidas:
+        return [(None, obtener_red_local())]
+    redes = [(i["nombre"], i["red"]) for i in listar_interfaces() if i["nombre"] in elegidas]
+    faltan = set(elegidas) - {n for n, _ in redes}
+    if faltan:
+        logging.getLogger("accesos").warning("Interfaces no disponibles: %s", ", ".join(sorted(faltan)))
+    return redes
 
-    # FIX #7: manejar TimeoutExpired en nmap — devuelve vacío si expira
+def nmap_ips(interfaz, red):
+    """IPs que responden en la red, o None si nmap falló."""
+    comando = ["nmap", "-sn", "-PR", "-T3", "-n"] + (["-e", interfaz] if interfaz else []) + [red]
     try:
-        salida = subprocess.check_output(
-            ["nmap", "-sn", "-PR", "-T3", "-n", red], timeout=60
-        ).decode()
+        salida = subprocess.check_output(comando, timeout=60).decode()
     except subprocess.TimeoutExpired:
-        logging.getLogger("accesos").warning("nmap timeout en escaneo de red")
+        logging.getLogger("accesos").warning("nmap timeout escaneando %s", red)
         return None
     except Exception as e:
         logging.getLogger("accesos").error("Error en nmap: %s", str(e))
         return None
+    return [l.split()[-1] for l in salida.splitlines() if "Nmap scan report for" in l]
 
-    ips_vivas  = [l.split()[-1] for l in salida.splitlines() if "Nmap scan report for" in l]
-    arp_table  = {}
+def leer_arp():
+    """Tabla de vecinos como {(interfaz, ip): mac}."""
+    tabla = {}
     try:
-        salida_arp = subprocess.check_output(["ip", "neigh", "show"]).decode()
-        for linea in salida_arp.splitlines():
+        salida = subprocess.check_output(["ip", "neigh", "show"]).decode()
+        for linea in salida.splitlines():
             if not any(s in linea.upper() for s in ["REACHABLE", "STALE", "DELAY", "PROBE", "PERMANENT"]):
                 continue
-            m = re.match(r"(\d+\.\d+\.\d+\.\d+)\s+dev\s+\S+\s+lladdr\s+([\da-f:]{17})", linea, re.I)
+            m = re.match(r"(\d+\.\d+\.\d+\.\d+)\s+dev\s+(\S+)\s+lladdr\s+([\da-f:]{17})", linea, re.I)
             if m:
-                arp_table[m.group(1)] = m.group(2).lower()
+                tabla[(m.group(2), m.group(1))] = m.group(3).lower()
     except Exception as e:
         logging.getLogger("accesos").warning("Error leyendo ARP: %s", str(e))
+    return tabla
+
+def escanear_red():
+    ahora      = time.time()
+    confiables = obtener_confiables()
+
+    resultados = [(interfaz, nmap_ips(interfaz, red)) for interfaz, red in redes_a_escanear()]
+    if all(ips is None for _, ips in resultados):
+        return None
+
+    arp = leer_arp()
+    por_ip = {ip: mac for (_, ip), mac in arp.items()}
+    encontrados = {}   # mac -> ip; un equipo visible en dos interfaces cuenta una vez
+    for interfaz, ips in resultados:
+        for ip in ips or []:
+            mac = arp.get((interfaz, ip)) if interfaz else por_ip.get(ip)
+            if mac:
+                encontrados.setdefault(mac, ip)
 
     dispositivos = []
-    for ip in ips_vivas:
-        mac = arp_table.get(ip)
-        if not mac:
-            continue
+    for mac, ip in encontrados.items():
         fab       = obtener_fabricante(mac)
         confiable = mac in confiables
         nombre    = obtener_nombre(mac)

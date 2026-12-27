@@ -1,50 +1,87 @@
-// ── Configuración modal ──────────────────────────────────────────────────────────
-async function abrirConfig() {
-  document.getElementById("modal-config")?.classList.remove("hidden");
+// ── Páginas de Configuración y Notificaciones ──────────────────────────────
+// Cada página tiene solo sus campos; se carga y guarda lo que exista.
+const campo = id => document.getElementById(id);
+
+async function cargarConfig() {
   try {
     const data = await fetch("/api/configuracion").then(r => r.json());
-    document.getElementById("cfg-token").value     = data.telegram_token     || "";
-    document.getElementById("cfg-chat").value      = data.telegram_chat_id   || "";
-    document.getElementById("cfg-intervalo").value = data.intervalo_monitoreo || "120";
-    document.getElementById("cfg-session").value   = ((parseInt(data.session_timeout) || 28800) / 3600).toFixed(1);
-  } catch {}
-  if (typeof lucide !== "undefined") lucide.createIcons();
+    if (campo("cfg-token"))     campo("cfg-token").value     = data.telegram_token      || "";
+    if (campo("cfg-chat"))      campo("cfg-chat").value      = data.telegram_chat_id    || "";
+    if (campo("cfg-intervalo")) campo("cfg-intervalo").value = data.intervalo_monitoreo || "120";
+    if (campo("cfg-session"))   campo("cfg-session").value   = ((parseInt(data.session_timeout) || 28800) / 3600).toFixed(1);
+  } catch {
+    mostrarNotificacion(`✕ ${t("connectionError")}`, "error");
+  }
 }
 
-function cerrarConfig() {
-  document.getElementById("modal-config")?.classList.add("hidden");
-}
+// null = la lista no se pudo cargar y no debe guardarse
+let _interfacesCargadas = false;
 
-async function guardarConfig() {
-  const token     = document.getElementById("cfg-token").value.trim();
-  const chat      = document.getElementById("cfg-chat").value.trim();
-  const intervalo = parseInt(document.getElementById("cfg-intervalo").value) || 120;
-  const sessionH  = parseFloat(document.getElementById("cfg-session").value) || 8;
-  const sessionS  = Math.max(300, Math.round(sessionH * 3600));
+async function cargarInterfaces() {
+  const cont = campo("cfg-interfaces");
+  if (!cont) return;
   try {
-    const data = await postJSON("/api/configuracion", {
-      telegram_token: token, telegram_chat_id: chat,
-      intervalo_monitoreo: intervalo, session_timeout: sessionS
-    });
-    mostrarNotificacion(data.success ? `✓ ${t("cfgSaved")}` : `✕ ${t("cfgError")}`, data.success ? "success" : "error");
-    if (data.success) cerrarConfig();
-  } catch { mostrarNotificacion(`✕ ${t("cfgError")}`, "error"); }
+    const data = await fetch("/api/interfaces").then(r => r.json());
+    // Las elegidas que ya no existen se muestran para poder desmarcarlas
+    const ausentes = data.elegidas
+      .filter(n => !data.disponibles.some(i => i.nombre === n))
+      .map(n => ({ nombre: n, ip: "", red: "" }));
+    cont.innerHTML = [...data.disponibles, ...ausentes].map(i => `
+      <label class="flex items-center gap-3 px-3.5 py-2.5 rounded-[10px] border border-slate-200/80 dark:border-slate-800/60 cursor-pointer">
+        <input type="checkbox" value="${esc(i.nombre)}" ${data.elegidas.includes(i.nombre) ? "checked" : ""}>
+        <span class="font-semibold text-solid">${esc(i.nombre)}</span>
+        <span class="cfg-hint tabular-nums">${i.ip ? `${esc(i.ip)} · ${esc(i.red)}` : "—"}</span>
+      </label>`).join("");
+    _interfacesCargadas = true;
+  } catch {
+    cont.textContent = t("connectionError");
+  }
 }
+
+async function enviarConfig(cambios) {
+  try {
+    const data = await postJSON("/api/configuracion", cambios);
+    mostrarNotificacion(data.success ? `✓ ${t("cfgSaved")}` : `✕ ${t("cfgError")}`, data.success ? "success" : "error");
+    return data.success;
+  } catch {
+    mostrarNotificacion(`✕ ${t("cfgError")}`, "error");
+    return false;
+  }
+}
+
+function guardarConfig() {
+  const horas = parseFloat(campo("cfg-session").value) || 8;
+  const cambios = {
+    intervalo_monitoreo: parseInt(campo("cfg-intervalo").value) || 120,
+    session_timeout: Math.max(300, Math.round(horas * 3600))
+  };
+  if (_interfacesCargadas) {
+    cambios.interfaces = [...document.querySelectorAll("#cfg-interfaces input:checked")].map(c => c.value);
+  }
+  return enviarConfig(cambios);
+}
+
+const datosTelegram = () => ({
+  telegram_token: campo("cfg-token").value.trim(),
+  telegram_chat_id: campo("cfg-chat").value.trim()
+});
+
+function guardarNotificaciones() { return enviarConfig(datosTelegram()); }
 
 async function testTelegram() {
-  const token = document.getElementById("cfg-token").value.trim();
-  const chat  = document.getElementById("cfg-chat").value.trim();
-  // Guardar primero si hay token nuevo, luego testear
-  if (token) {
-    await postJSON("/api/configuracion", { telegram_token: token, telegram_chat_id: chat }).catch(() => {});
+  // Guardar primero si hay token, luego probar
+  if (datosTelegram().telegram_token) {
+    await postJSON("/api/configuracion", datosTelegram()).catch(() => {});
   }
   const res = await postJSON("/api/telegram/test", {}).catch(() => null);
   // El backend devuelve una clave (message_key) para traducir según el idioma activo.
   const texto = res?.message_key ? t(res.message_key) : t("cfgError");
-  mostrarNotificacion(
-    res?.success ? `✓ ${texto}` : `✕ ${texto}`,
-    res?.success ? "success" : "error"
-  );
+  mostrarNotificacion(res?.success ? `✓ ${texto}` : `✕ ${texto}`, res?.success ? "success" : "error");
 }
 
-function setIntervalo(val) { document.getElementById("cfg-intervalo").value = val; }
+function setIntervalo(val) { campo("cfg-intervalo").value = val; }
+
+document.addEventListener("DOMContentLoaded", () => {
+  cargarConfig();
+  cargarInterfaces();
+});

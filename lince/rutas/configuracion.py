@@ -5,6 +5,7 @@ from datetime import timedelta
 from flask import current_app
 from ..config import *
 from ..datos import *
+from ..redes import interfaces_elegidas, listar_interfaces
 
 bp = Blueprint("configuracion", __name__)
 
@@ -21,6 +22,13 @@ def api_idioma_set():
         return jsonify({"success": False, "message": "Idioma no soportado"}), 400
     guardar_config("idioma_alertas", idioma)
     return jsonify({"success": True, "idioma": idioma})
+
+# ── Interfaces de red ─────────────────────────────────────────────────────────
+@bp.route('/api/interfaces')
+def api_interfaces():
+    if 'usuario' not in session:
+        return jsonify({"error": "No autorizado"}), 401
+    return jsonify({"disponibles": listar_interfaces(), "elegidas": interfaces_elegidas()})
 
 # ── Configuración ─────────────────────────────────────────────────────────────
 @bp.route('/api/configuracion', methods=['GET'])
@@ -41,6 +49,13 @@ def api_config_set():
     if 'usuario' not in session:
         return jsonify({"error": "No autorizado"}), 401
     data = request.get_json()
+    if "interfaces" in data:
+        pedidas = data["interfaces"]
+        # Solo nombres que el sistema reporta: acaban como argumento de nmap.
+        validas = {i["nombre"] for i in listar_interfaces()} | set(interfaces_elegidas())
+        if not isinstance(pedidas, list) or not all(isinstance(n, str) and n in validas for n in pedidas):
+            return jsonify({"success": False, "message": "Interfaz no válida"}), 400
+        guardar_config("interfaces_escaneo", ",".join(dict.fromkeys(pedidas)))
     if "telegram_token" in data:
         guardar_config("telegram_token",   data["telegram_token"].strip())
     if "telegram_chat_id" in data:

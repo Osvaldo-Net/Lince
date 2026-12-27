@@ -142,5 +142,13 @@
   "credReqDigit": "Number",
   "credReqSymbol": "Special symbol (!@#…)",
   "credMatch": "Passwords match",
-  "credNoMatch": "Passwords don't match"
+  "credNoMatch": "Passwords don't match",
+
+  "home": "Home",
+  "notifications": "Notifications",
+  "notificationsSubtitle": "Alerts when an untrusted device shows up",
+  "settingsSubtitle": "Network scanning and session",
+  "profileSubtitle": "Your details and sign-in credentials",
+  "cfgInterfaces": "Network interfaces",
+  "cfgInterfacesDesc": "Check the networks you want to scan. With none checked, one is chosen automatically."
 }

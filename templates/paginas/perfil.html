@@ -1,23 +1,15 @@
-{# _panel_perfil.html — Panel lateral: perfil y credenciales #}
-<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard/panel-perfil.css') }}">
+{% extends "app.html" %}
 
-<div id="panel-perfil" class="right-panel narrow" aria-label="Perfil">
-
-  <div class="panel-header">
-    <div>
-      <h2 class="font-display font-bold text-solid" style="font-size:18px;letter-spacing:-.02em" data-i18n="profileTitle">Perfil</h2>
-      <p class="text-slate-400 dark:text-slate-500 mt-1" style="font-size:13px">{{ usuario_actual }}</p>
-    </div>
-    <button onclick="cerrarPanelPerfil()" aria-label="Cerrar"
-      class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-dark3 transition">
-      <i data-lucide="x" class="w-4 h-4"></i>
-    </button>
-  </div>
-
-  <div class="flex-1 overflow-y-auto custom-scrollbar px-5 py-5 space-y-6">
-
+{% block contenido %}
+      <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard/perfil.css') }}">
+      <header>
+        <h1 class="font-display font-bold text-solid" style="font-size:24px;letter-spacing:-.02em" data-i18n="profileTitle">Perfil</h1>
+        <p class="text-slate-400 dark:text-slate-500 mt-1" style="font-size:14px" data-i18n="profileSubtitle">Tus datos y credenciales de acceso</p>
+      </header>
+      <div class="w-full">
+        <div class="card p-5 grid gap-6 lg:grid-cols-2 items-start">
     <!-- Avatar -->
-    <div class="flex items-center gap-3.5 p-4 rounded-[14px] border border-slate-200/80 dark:border-slate-800/60">
+    <div class="lg:col-span-2 flex items-center gap-3.5 p-4 rounded-[14px] border border-slate-200/80 dark:border-slate-800/60">
       <div class="w-11 h-11 rounded-full flex items-center justify-center flex-shrink-0 bg-slate-800 dark:bg-slate-200">
         <i data-lucide="user" class="w-5 h-5 text-white dark:text-slate-900"></i>
       </div>
@@ -41,7 +33,7 @@
     </div>
 
     <!-- Credenciales (solo cuentas locales) -->
-    <div id="perfil-credenciales-local" class="pt-6 border-t border-slate-100 dark:border-slate-800/50">
+    <div id="perfil-credenciales-local" class="pt-6 border-t lg:pt-0 lg:border-t-0 border-slate-100 dark:border-slate-800/50">
       <p class="pf-title text-solid" data-i18n="cfgCredentials">Cambiar credenciales</p>
       <div class="space-y-3.5">
         <div>
@@ -69,7 +61,7 @@
     </div>
 
     <!-- Aviso SSO -->
-    <div id="perfil-sso-notice" class="hidden">
+    <div id="perfil-sso-notice" class="hidden lg:col-span-2">
       <div class="flex items-start gap-3 p-4 rounded-[14px] border border-slate-200/80 dark:border-slate-800/60">
         <i data-lucide="shield-check" class="w-4 h-4 text-brand-500 flex-shrink-0 mt-0.5"></i>
         <div class="min-w-0">
@@ -82,11 +74,15 @@
     </div>
 
     <!-- Cerrar sesión -->
-    <div class="pt-5 border-t border-slate-100 dark:border-slate-800/50">
+    <div class="lg:col-span-2 pt-5 border-t border-slate-100 dark:border-slate-800/50">
       <a href="/logout" class="flex items-center gap-2.5 px-3 py-2 -mx-3 rounded-[10px] text-slate-500 dark:text-slate-400 hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-900/10 transition font-medium" style="font-size:14px">
         <i data-lucide="log-out" class="w-4 h-4"></i>
         <span data-i18n="logout">Cerrar sesión</span>
       </a>
     </div>
-  </div>
-</div>
+        </div>
+      </div>
+{% endblock %}
+
+{% block scripts %}
+{% endblock %}

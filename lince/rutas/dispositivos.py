@@ -3,7 +3,7 @@ from flask import Blueprint, jsonify, request, session
 import logging, re, subprocess
 from db import get_db
 from .. import escaner
-from ..datos import eliminar_deteccion, guardar_nombre, mac_valida
+from ..datos import eliminar_deteccion, guardar_nombre, mac_valida, obtener_nombre
 from ..extensiones import limiter
 
 bp = Blueprint("dispositivos", __name__)
@@ -45,7 +45,7 @@ def api_agregar():
     # confianza a este MAC, el conteo empiece de cero y sí pueda notificar
     # de nuevo (antes quedaba con notificado=True para siempre).
     eliminar_deteccion(mac)
-    return jsonify({"success": True})
+    return jsonify({"success": True, "nombre": obtener_nombre(mac)})
 
 @bp.route('/api/eliminar', methods=['POST'])
 def api_eliminar():
