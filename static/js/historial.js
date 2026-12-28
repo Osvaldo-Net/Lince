@@ -31,7 +31,7 @@ function detenerAutoRefreshHistorial() {
 }
 
 async function cargarHistorial(auto = false) {
-  const mac  = document.getElementById("hist-mac")?.value.trim() || "";
+  const q    = document.getElementById("hist-q")?.value.trim() || "";
   const cont = document.getElementById("historial-cards");
   const info = document.getElementById("hist-info");
   if (!cont) return;
@@ -44,7 +44,7 @@ async function cargarHistorial(auto = false) {
   }
 
   let url = "/api/historial?limit=150";
-  if (mac) url += `&mac=${encodeURIComponent(mac)}`;
+  if (q) url += `&q=${encodeURIComponent(q)}`;
   if (_histEvento) url += `&evento=${encodeURIComponent(_histEvento)}`;
 
   try {
@@ -102,7 +102,7 @@ async function limpiarHistorial() {
 }
 
 let _histDebounce = null;
-document.getElementById("hist-mac")?.addEventListener("input", () => {
+document.getElementById("hist-q")?.addEventListener("input", () => {
   clearTimeout(_histDebounce);
   _histDebounce = setTimeout(() => { cargarHistorial(); }, 400);
 });

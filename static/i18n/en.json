@@ -162,5 +162,6 @@
   "languageDesc": "Also used in Telegram alerts.",
   "theme": "Theme",
   "themeDesc": "Saved in this browser.",
-  "themeDark": "Dark"
+  "themeDark": "Dark",
+  "historyQuery": "Search by MAC, IP or name"
 }
