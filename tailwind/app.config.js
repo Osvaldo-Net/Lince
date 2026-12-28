@@ -1,4 +1,5 @@
-tailwind.config = {
+module.exports = {
+  content: ["./templates/**/*.html", "./static/js/**/*.js", "!./static/js/vendor/**", "./static/i18n/*.json"],
   darkMode: "class",
   theme: {
     extend: {

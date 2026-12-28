@@ -3,10 +3,11 @@
 {% block iconos %}<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flag-icons/css/flag-icons.min.css">{% endblock %}
 
 {% block head %}
-  <script src="{{ url_for('static', filename='js/tailwind/auth.js') }}"></script>
   <link rel="stylesheet" href="{{ url_for('static', filename='css/auth/comun.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/auth/credenciales.css') }}">
 {% endblock %}
+
+{% block tailwind %}<link rel="stylesheet" href="{{ url_for('static', filename='css/tailwind/auth.css') }}">{% endblock %}
 
 {% block body %}
 <body class="bg-white dark:bg-dark2 font-sans antialiased text-[14px]">

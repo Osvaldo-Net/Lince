@@ -1,10 +1,11 @@
 {% extends "base.html" %}
 
 {% block head %}
-  <script src="{{ url_for('static', filename='js/tailwind/auth.js') }}"></script>
   <link rel="stylesheet" href="{{ url_for('static', filename='css/auth/comun.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/auth/login.css') }}">
 {% endblock %}
+
+{% block tailwind %}<link rel="stylesheet" href="{{ url_for('static', filename='css/tailwind/auth.css') }}">{% endblock %}
 
 {% block body %}
 <body class="bg-white dark:bg-dark2 font-sans antialiased text-[14px]">

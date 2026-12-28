@@ -3,7 +3,7 @@ use crate::{seguridad::Cliente, Estado};
 use axum::{
     body::{to_bytes, Body},
     extract::{Request, State},
-    http::{header, Method, StatusCode},
+    http::{header, HeaderValue, Method, StatusCode},
     middleware::Next,
     response::{IntoResponse, Redirect, Response},
     Json,
@@ -166,12 +166,19 @@ pub async fn capa(State(app): State<Estado>, mut req: Request, next: Next) -> Re
     req.extensions_mut().insert(sesion.clone());
     let seguro = req.extensions().get::<Cliente>().is_some_and(|c| c.cookie_segura);
     let estatica = req.uri().path().starts_with("/static");
+    let cache = if req.uri().query().is_some_and(|q| q.starts_with("v=")) {
+        "public, max-age=31536000, immutable"
+    } else {
+        "no-cache"
+    };
 
     let mut respuesta = match comprobar(&app, &sesion, req).await {
         Ok(req) => next.run(req).await,
         Err(r) => r,
     };
     if estatica {
+        // Con `?v=` la URL cambia al actualizar; sin ella hay que revalidar siempre.
+        respuesta.headers_mut().insert(header::CACHE_CONTROL, HeaderValue::from_static(cache));
         return respuesta;
     }
 

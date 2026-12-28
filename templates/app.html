@@ -3,10 +3,19 @@
 {% block iconos %}<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flag-icons/css/flag-icons.min.css">{% endblock %}
 
 {% block head %}
-  <script src="{{ url_for('static', filename='js/tailwind/dashboard.js') }}"></script>
   <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard/base.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard/componentes.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard/historial.css') }}">
+{% endblock %}
+
+{% block tailwind %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/tailwind/app.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard/sidebar.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard/topbar.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard/mobile-nav.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard/stats.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard/device-table.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard/modal-puertos.css') }}">
 {% endblock %}
 
 {% block body %}
@@ -29,7 +38,7 @@
 
   <main class="sm:ml-60 ml-0 min-h-screen bg-white dark:bg-dark1">
     {% include "partials/_topbar.html" %}
-    <div class="px-4 sm:px-6 py-5 space-y-6 fade-in">
+    <div class="px-4 sm:px-6 py-5 space-y-6">
       {% block contenido %}{% endblock %}
     </div>
   </main>
@@ -47,6 +56,6 @@
   <script src="{{ url_for('static', filename='js/perfil.js') }}"></script>
   <script src="{{ url_for('static', filename='js/historial.js') }}"></script>
   {% block scripts %}{% endblock %}
-  <script src="https://unpkg.com/lucide@latest" defer></script>
+  <script src="{{ url_for('static', filename='js/vendor/lucide.min.js') }}" defer></script>
 </body>
 {% endblock %}

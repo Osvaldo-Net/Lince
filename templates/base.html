@@ -13,8 +13,9 @@
   <script>/* Antes de pintar, para que el modo oscuro no destelle al cambiar de página */
     try { if (localStorage.getItem("modoOscuro") === "true") document.documentElement.classList.add("dark"); } catch {}
   </script>
-  <script src="https://cdn.tailwindcss.com"></script>
   {% block head %}{% endblock %}
+  {# El CSS va ya compilado (tailwind/compilar.sh): generarlo en el navegador hacía parpadear cada página #}
+  {% block tailwind %}{% endblock %}
 </head>
 {% block body %}{% endblock %}
 </html>

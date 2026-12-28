@@ -8,10 +8,16 @@
 
 {% block contenido %}
       <div class="st-page">
-        <header class="st-title">
-          <h1 data-i18n="historyTitle">Historial de red</h1>
-          <p data-i18n="historySubtitle">Solo registra conexiones y desconexiones</p>
-        </header>
+        <div class="flex items-center flex-wrap gap-3">
+          <header class="st-title">
+            <h1 data-i18n="historyTitle">Historial de red</h1>
+            <p data-i18n="historySubtitle">Solo registra conexiones y desconexiones</p>
+          </header>
+          <button onclick="limpiarHistorial()" class="ml-auto flex-shrink-0 text-slate-400 hover:text-rose-600 flex items-center gap-1.5 transition" style="font-size:13px">
+      <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+      <span data-i18n="historyClear">Limpiar historial</span>
+    </button>
+        </div>
 
   <!-- Filtros -->
   <div class="card p-4 space-y-3">
@@ -57,12 +63,8 @@
   </div>
 
   <!-- Pie -->
-  <div class="flex items-center justify-between py-4">
+  <div class="py-2">
     <p id="hist-info" class="text-slate-400" style="font-size:12px"></p>
-    <button onclick="limpiarHistorial()" class="text-slate-400 hover:text-rose-600 flex items-center gap-1.5 transition" style="font-size:13px">
-      <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-      <span data-i18n="historyClear">Limpiar historial</span>
-    </button>
   </div>
       </div>
 {% endblock %}
