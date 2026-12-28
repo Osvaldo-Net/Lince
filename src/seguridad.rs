@@ -67,8 +67,8 @@ pub async fn capa(
     let csp = format!(
         "default-src 'self'; \
          script-src 'self' 'unsafe-inline'; \
-         style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com; \
-         font-src 'self' https://fonts.gstatic.com https://cdn.jsdelivr.net; \
+         style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; \
+         font-src 'self' https://cdn.jsdelivr.net; \
          img-src 'self' data: https://cdn.jsdelivr.net; \
          connect-src 'self'; \
          form-action {form_action}"

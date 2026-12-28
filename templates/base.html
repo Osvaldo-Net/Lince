@@ -7,9 +7,9 @@
   <title>Lince</title>
   <link rel="icon" type="image/x-icon" href="{{ url_for('static', filename='favicon.png') }}">
   {% block iconos %}{% endblock %}
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="preload" href="/static/fonts/inter-latin-v5.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/static/fonts/inter-tight-latin-v5.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/fuentes.css') }}">
   <script>/* Antes de pintar, para que el modo oscuro no destelle al cambiar de página */
     try { if (localStorage.getItem("modoOscuro") === "true") document.documentElement.classList.add("dark"); } catch {}
   </script>
