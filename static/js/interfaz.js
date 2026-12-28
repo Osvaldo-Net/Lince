@@ -30,21 +30,21 @@ async function setLang(lang) {
   }
 }
 
+// ── Hora actual ───────────────────────────────────────────────────────────
+const actualizarHora = () => {
+  const now    = new Date();
+  const lang   = localStorage.getItem("lang") || "es";
+  const locale = lang === "en" ? "en-US" : "es-CO";
+  const timeEl = document.getElementById("horaActual-time");
+  const dateEl = document.getElementById("horaActual-date");
+  if (timeEl) timeEl.textContent = now.toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: true });
+  if (dateEl) dateEl.textContent = now.toLocaleDateString(locale, { weekday: "short", day: "2-digit", month: "short" });
+};
+setInterval(actualizarHora, 1000);
+actualizarHora();
+
 document.addEventListener("DOMContentLoaded", () => {
   aplicarTema();
-
-  // ── Hora actual ───────────────────────────────────────────────────────────
-  const actualizarHora = () => {
-    const now    = new Date();
-    const lang   = localStorage.getItem("lang") || "es";
-    const locale = lang === "en" ? "en-US" : "es-CO";
-    const timeEl = $("horaActual-time");
-    const dateEl = $("horaActual-date");
-    if (timeEl) timeEl.textContent = now.toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: true });
-    if (dateEl) dateEl.textContent = now.toLocaleDateString(locale, { weekday: "short", day: "2-digit", month: "short" });
-  };
-  setInterval(actualizarHora, 1000);
-  actualizarHora();
 
   document.addEventListener("keydown", e => {
     if (e.key === "Escape" && typeof cerrarModal === "function") cerrarModal();

@@ -166,7 +166,9 @@ pub async fn capa(State(app): State<Estado>, mut req: Request, next: Next) -> Re
     req.extensions_mut().insert(sesion.clone());
     let seguro = req.extensions().get::<Cliente>().is_some_and(|c| c.cookie_segura);
     let estatica = req.uri().path().starts_with("/static");
-    let cache = if req.uri().query().is_some_and(|q| q.starts_with("v=")) {
+    let cache = if req.uri().query().is_some_and(|q| q.starts_with("v="))
+        || req.uri().path().starts_with("/static/fonts/")
+    {
         "public, max-age=31536000, immutable"
     } else {
         "no-cache"

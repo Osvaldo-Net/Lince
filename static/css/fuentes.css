@@ -1,0 +1,3 @@
+/* Fuentes servidas por Lince: con Google Fonts el texto cambiaba de letra al cargar cada página */
+@font-face { font-family:"Inter"; font-weight:100 900; font-display:optional; src:url("/static/fonts/inter-latin-v5.woff2") format("woff2"); }
+@font-face { font-family:"Inter Tight"; font-weight:100 900; font-display:optional; src:url("/static/fonts/inter-tight-latin-v5.woff2") format("woff2"); }
