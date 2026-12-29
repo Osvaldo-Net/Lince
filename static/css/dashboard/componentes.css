@@ -142,3 +142,7 @@
 .icono-opcion:hover { border-color:#3B82F6; color:#3B82F6; }
 .dark .icono-opcion { color:#cbd5e1; }
 .icono-opcion svg { width:22px; height:22px; }
+/* Fondo blanco tras los logotipos: varios colores de marca no se ven sobre oscuro */
+.dev-icon:has(.marca-logo), .dark .dev-icon:has(.marca-logo) { background:#fff; }
+.icono-opcion .marca-logo { width:36px; height:36px; padding:6px; border-radius:9px; background:#fff; }
+.selector-caja input[type="search"] { flex-shrink:0; height:44px; padding:0 14px; font-size:14px; }

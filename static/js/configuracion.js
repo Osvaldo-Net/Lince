@@ -5,8 +5,6 @@ const campo = id => document.getElementById(id);
 async function cargarConfig() {
   try {
     const data = await fetch("/api/configuracion").then(r => r.json());
-    if (campo("cfg-token"))     campo("cfg-token").value     = data.telegram_token      || "";
-    if (campo("cfg-chat"))      campo("cfg-chat").value      = data.telegram_chat_id    || "";
     if (campo("cfg-apprise"))   campo("cfg-apprise").value   = data.apprise_urls        || "";
     if (campo("cfg-intervalo")) campo("cfg-intervalo").value = data.intervalo_monitoreo || "120";
     if (campo("cfg-session"))   campo("cfg-session").value   = ((parseInt(data.session_timeout) || 28800) / 3600).toFixed(1);
@@ -62,14 +60,9 @@ function guardarConfig() {
   return enviarConfig(cambios);
 }
 
-const datosTelegram = () => ({
-  telegram_token: campo("cfg-token").value.trim(),
-  telegram_chat_id: campo("cfg-chat").value.trim()
-});
-
 const datosApprise = () => ({ apprise_urls: campo("cfg-apprise").value });
 
-function guardarNotificaciones() { return enviarConfig({ ...datosTelegram(), ...datosApprise() }); }
+function guardarNotificaciones() { return enviarConfig(datosApprise()); }
 
 // Guarda lo escrito y lanza la prueba del canal.
 async function probarCanal(datos, url) {
@@ -81,7 +74,6 @@ async function probarCanal(datos, url) {
   mostrarNotificacion(res?.success ? `✓ ${texto}` : `✕ ${texto}`, res?.success ? "success" : "error");
 }
 
-const testTelegram = () => probarCanal(datosTelegram().telegram_token ? datosTelegram() : {}, "/api/telegram/test");
 const testApprise = () => probarCanal(datosApprise(), "/api/apprise/test");
 
 function setIntervalo(val) { campo("cfg-intervalo").value = val; }

@@ -1,30 +1,16 @@
-//! Alerta de dispositivo desconocido por todos los canales configurados.
-use crate::{apprise, config, registro, telegram, Estado};
+//! Alerta de dispositivo desconocido por las URL de Apprise configuradas.
+use crate::{apprise, config, registro, Estado};
 
-/// Devuelve false solo si conviene reintentar: había canales y fallaron todos.
-/// Con que uno funcione no se reintenta, para no repetir el aviso en ese.
+/// Devuelve false solo si el envío falló y conviene reintentar.
 pub async fn alertar(app: &Estado, mac: &str, ip: &str, fab: &str) -> bool {
-    let texto = config::alerta(&app.db.idioma_alertas(), ip, mac, fab);
-    let (mut intentos, mut enviados) = (0, 0);
-
-    let (token, chat) = app.db.telegram();
-    if !token.is_empty() && !chat.is_empty() {
-        intentos += 1;
-        match telegram::enviar(app, &token, &chat, &texto).await {
-            Ok(true) => enviados += 1,
-            Ok(false) => registro::aviso("Alerta de Telegram rechazada"),
-            Err(e) => registro::aviso(&format!("Alerta de Telegram no enviada ({e})")),
-        }
-    }
-
     let guardadas = app.db.apprise();
-    if let Some(urls) = apprise::urls(&guardadas).filter(|u| !u.is_empty()) {
-        intentos += 1;
-        match apprise::enviar(&urls, &texto).await {
-            Ok(()) => enviados += 1,
-            Err(_) => registro::aviso("Alerta de Apprise no enviada (revisa las URL)"),
-        }
+    let Some(urls) = apprise::urls(&guardadas).filter(|u| !u.is_empty()) else {
+        return true;
+    };
+    let texto = config::alerta(&app.db.idioma_alertas(), ip, mac, fab);
+    let enviado = apprise::enviar(&urls, &texto).await.is_ok();
+    if !enviado {
+        registro::aviso("Alerta no enviada (revisa las URL de Apprise), se reintentará");
     }
-
-    intentos == 0 || enviados > 0
+    enviado
 }

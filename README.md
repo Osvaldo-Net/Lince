@@ -32,7 +32,7 @@
 
 ## What is Lince?
 
-Lince is a self-hosted web application for **advanced scanning and monitoring of your local network**. It combines **Nmap** and **ARP** to identify every connected device, classify them as trusted or untrusted, and instantly alert you via **Telegram** if something suspicious shows up.
+Lince is a self-hosted web application for **advanced scanning and monitoring of your local network**. It combines **Nmap** and **ARP** to identify every connected device, classify them as trusted or untrusted, and instantly alert you through **Apprise** (Telegram, Discord, email and more) if something suspicious shows up.
 
 No manual network interface configuration required: Lince **auto-detects** the network segment it runs on. All data is stored locally with **SQLite**, no cloud dependencies.
 
@@ -67,7 +67,7 @@ No manual network interface configuration required: Lince **auto-detects** the n
 | **Devices** | Custom names, manufacturer lookup, port scanning per device |
 | **Trust management** | Mark/unmark devices as trusted directly from the table or the side panel |
 | **History** | Full connection/disconnection log with auto-refresh and MAC filter |
-| **Alerts** | Real-time Telegram notifications for untrusted devices, sent in the language selected in the UI |
+| **Alerts** | Real-time Apprise notifications (Telegram, Discord, ntfy, email…) for untrusted devices, sent in the language selected in the UI |
 | **Authentication** | Local login or SSO via OIDC (see below) |
 | **Profile** | Display name, email and password change from the profile side panel |
 | **UI** | Dark mode, ES/EN/FR language switch, responsive sidebar, slide-in panels |
@@ -171,7 +171,7 @@ Each section has its own page in the sidebar:
 - **History**: connection/disconnection timeline, filterable by MAC and event type
 - **Trusted Devices**: full list with inline name editing, add/remove without reload
 - **Settings**: network interfaces to scan, session, language and theme
-- **Notifications**: Telegram alerts
+- **Notifications**: Apprise alerts
 - **Profile**: display name and credentials (email + password)
 
 ---
@@ -317,7 +317,7 @@ There's no commercial goal behind it, just the fun of building something useful 
 
 ## Notifications with Apprise
 
-Under **Notifications** enter one [Apprise](https://github.com/caronc/apprise/wiki) URL per line (Discord, ntfy, email, Slack…), or set `APPRISE_URLS` with the URLs separated by spaces. The Rust image already ships `apprise`; if you run Lince without Docker, install it yourself.
+Under **Notifications** enter one [Apprise](https://github.com/caronc/apprise/wiki) URL per line (Discord, ntfy, email, Slack…), or set `APPRISE_URLS` with the URLs separated by spaces. Telegram is `tgram://bot_token/chat_id`; an existing Telegram setup (or `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID`) is converted automatically. The Rust image already ships `apprise`; if you run Lince without Docker, install it yourself.
 
 ## Device icons
 

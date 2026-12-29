@@ -118,6 +118,7 @@ impl Db {
             let _ = c.execute(m, []);
         }
         c.execute_batch(INDICES)?;
+        self.migrar_telegram()?;
 
         let total: i64 = c.query_row("SELECT COUNT(*) FROM usuarios", [], |r| r.get(0))?;
         if total == 0 {
@@ -213,27 +214,39 @@ impl Db {
         self.config_numero("intervalo_monitoreo", CACHE_INTERVALO)
     }
 
-    /// (token, chat). Las variables de entorno mandan sobre la base de datos.
-    pub fn telegram(&self) -> (String, String) {
-        let leer = |env: &str, clave: &str| {
-            std::env::var(env)
-                .ok()
-                .filter(|v| !v.is_empty())
-                .or_else(|| self.config(clave))
-                .unwrap_or_default()
+    /// URL de Apprise, una por línea. La variable APPRISE_URLS manda sobre la base de datos,
+    /// y las antiguas de Telegram siguen funcionando: se traducen a `tgram://`.
+    pub fn apprise(&self) -> String {
+        let env = |clave: &str| std::env::var(clave).ok().filter(|v| !v.is_empty());
+        let mut urls: Vec<String> = match env("APPRISE_URLS") {
+            // En una variable de entorno se separan con espacios.
+            Some(v) => v.split_whitespace().map(String::from).collect(),
+            None => self.config("apprise_urls").unwrap_or_default().lines().map(String::from).collect(),
         };
-        (leer("TELEGRAM_BOT_TOKEN", "telegram_token"), leer("TELEGRAM_CHAT_ID", "telegram_chat_id"))
+        if let (Some(token), Some(chat)) = (env("TELEGRAM_BOT_TOKEN"), env("TELEGRAM_CHAT_ID")) {
+            let url = url_telegram(&token, &chat);
+            if !urls.contains(&url) {
+                urls.push(url);
+            }
+        }
+        urls.join("\n")
     }
 
-    /// URL de Apprise, una por línea. La variable de entorno manda sobre la base de datos.
-    pub fn apprise(&self) -> String {
-        std::env::var("APPRISE_URLS")
-            .ok()
-            .filter(|v| !v.is_empty())
-            // En una variable de entorno se separan con espacios.
-            .map(|v| v.split_whitespace().collect::<Vec<_>>().join("\n"))
-            .or_else(|| self.config("apprise_urls"))
-            .unwrap_or_default()
+    /// Pasa el Telegram guardado en la base de datos a la lista de Apprise, una sola vez.
+    fn migrar_telegram(&self) -> Result<()> {
+        let token = self.config("telegram_token").unwrap_or_default();
+        let chat = self.config("telegram_chat_id").unwrap_or_default();
+        if !token.trim().is_empty() && !chat.trim().is_empty() {
+            let mut urls = self.config("apprise_urls").unwrap_or_default();
+            if !urls.is_empty() {
+                urls.push('\n');
+            }
+            urls.push_str(&url_telegram(token.trim(), chat.trim()));
+            self.guardar_config("apprise_urls", &urls)?;
+        }
+        self.conectar()?
+            .execute("DELETE FROM configuracion WHERE clave IN ('telegram_token','telegram_chat_id')", [])?;
+        Ok(())
     }
 
     pub fn idioma_alertas(&self) -> String {
@@ -373,5 +386,29 @@ mod pruebas {
         for _ in 0..50 {
             assert!(crate::seguridad::contrasena_segura(&password_aleatoria()));
         }
+    }
+}
+
+fn url_telegram(token: &str, chat: &str) -> String {
+    format!("tgram://{token}/{chat}")
+}
+
+#[cfg(test)]
+mod pruebas_telegram {
+    use super::*;
+
+    #[test]
+    fn el_telegram_guardado_pasa_a_apprise_una_vez() {
+        let ruta = std::env::temp_dir().join(format!("lince-migra-{}.db", std::process::id()));
+        let db = Db::new(ruta.to_str().unwrap());
+        db.conectar().unwrap().execute_batch(ESQUEMA).unwrap();
+        db.guardar_config("apprise_urls", "ntfy://a").unwrap();
+        db.guardar_config("telegram_token", "1:abc").unwrap();
+        db.guardar_config("telegram_chat_id", "-100").unwrap();
+        db.migrar_telegram().unwrap();
+        db.migrar_telegram().unwrap();
+        assert_eq!(db.config("apprise_urls").unwrap(), "ntfy://a\ntgram://1:abc/-100");
+        assert!(db.config("telegram_token").is_none());
+        let _ = std::fs::remove_file(ruta);
     }
 }

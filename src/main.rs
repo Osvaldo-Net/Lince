@@ -11,7 +11,6 @@ mod registro;
 mod rutas;
 mod seguridad;
 mod sesion;
-mod telegram;
 mod vistas;
 
 use std::{net::SocketAddr, sync::Arc};

@@ -5,7 +5,7 @@ use crate::{
     config::{idioma_valido, mensaje_prueba, CACHE_INTERVALO, SESION_DEFECTO},
     escaner, red,
     sesion::Sesion,
-    telegram, Estado,
+    Estado,
 };
 use axum::{
     extract::{Extension, State},
@@ -42,11 +42,8 @@ pub async fn interfaces(State(app): State<Estado>, Extension(s): Extension<Sesio
 
 pub async fn leer(State(app): State<Estado>, Extension(s): Extension<Sesion>) -> Respuesta {
     autorizado(&s)?;
-    let (token, chat) = app.db.telegram();
     let config = |clave: &str, defecto: u64| app.db.config(clave).unwrap_or_else(|| defecto.to_string());
     ok(json!({
-        "telegram_token": token,
-        "telegram_chat_id": chat,
         "apprise_urls": app.db.apprise(),
         "intervalo_monitoreo": config("intervalo_monitoreo", CACHE_INTERVALO),
         "session_timeout": config("session_timeout", SESION_DEFECTO),
@@ -88,11 +85,6 @@ pub async fn guardar(State(app): State<Estado>, Extension(s): Extension<Sesion>,
         };
         app.db.guardar_config("apprise_urls", &urls.join("\n"))?;
     }
-    for clave in ["telegram_token", "telegram_chat_id"] {
-        if d.get(clave).is_some() {
-            app.db.guardar_config(clave, texto(&d, clave).trim())?;
-        }
-    }
     if let Some(v) = d.get("intervalo_monitoreo") {
         let Some(n) = entero(v) else { return error("Intervalo inválido") };
         app.db.guardar_config("intervalo_monitoreo", &n.max(30).to_string())?;
@@ -105,22 +97,6 @@ pub async fn guardar(State(app): State<Estado>, Extension(s): Extension<Sesion>,
         app.db.guardar_config("idioma_alertas", i)?;
     }
     ok(json!({ "success": true }))
-}
-
-pub async fn probar_telegram(State(app): State<Estado>, Extension(s): Extension<Sesion>) -> Respuesta {
-    autorizado(&s)?;
-    let (token, chat) = app.db.telegram();
-    // Se devuelven claves, no textos: el navegador las traduce.
-    if token.is_empty() || chat.is_empty() {
-        return ok(json!({ "success": false, "message_key": "cfgTelegramNotSet" }));
-    }
-    match telegram::enviar(&app, &token, &chat, mensaje_prueba(&app.db.idioma_alertas())).await {
-        Ok(enviado) => ok(json!({
-            "success": enviado,
-            "message_key": if enviado { "cfgTelegramTestOk" } else { "cfgTelegramTestFail" },
-        })),
-        Err(_) => ok(json!({ "success": false, "message_key": "cfgTelegramConnError" })),
-    }
 }
 
 pub async fn probar_apprise(State(app): State<Estado>, Extension(s): Extension<Sesion>) -> Respuesta {

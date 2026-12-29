@@ -97,7 +97,6 @@ pub fn crear(estado: Estado) -> Router {
         .route("/api/idioma", post(configuracion::idioma))
         .route("/api/interfaces", get(configuracion::interfaces))
         .route("/api/configuracion", get(configuracion::leer).post(configuracion::guardar))
-        .route("/api/telegram/test", post(configuracion::probar_telegram))
         .route("/api/apprise/test", post(configuracion::probar_apprise))
         .nest_service("/static", tower_http::services::ServeDir::new("static"))
         // La última capa añadida es la primera en ejecutarse.

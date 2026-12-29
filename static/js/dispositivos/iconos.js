@@ -26,7 +26,7 @@ function sugerirMarca(fabricante) {
 }
 
 function dibujoIcono(id) {
-  if (MARCAS[id]) return `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="${MARCAS[id].d}"/></svg>`;
+  if (MARCAS[id]) return `<svg class="marca-logo" viewBox="0 0 24 24" fill="${MARCAS[id].color}" aria-hidden="true"><path d="${MARCAS[id].d}"/></svg>`;
   return `<i data-lucide="${TIPOS[id]?.[0] || ICONO_GENERICO}"></i>`;
 }
 

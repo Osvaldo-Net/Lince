@@ -21,10 +21,16 @@ const MARCAS = [
 ];
 
 const origen = process.argv[2];
+const datos = JSON.parse(readFileSync(`${origen}/data/simple-icons.json`, "utf8"));
 const salida = {};
 for (const [id, nombre, patron] of MARCAS) {
   const svg = readFileSync(`${origen}/icons/${id}.svg`, "utf8");
-  salida[id] = { nombre, patron, d: svg.match(/ d="([^"]+)"/)[1] };
+  const titulo = svg.match(/<title>([^<]+)</)[1];
+  const hex = (datos.icons || datos).find(i => i.title === titulo).hex;
+  // Van sobre fondo blanco: un color casi blanco no se vería.
+  const [r, g, b] = [0, 2, 4].map(n => parseInt(hex.slice(n, n + 2), 16));
+  const color = 0.299 * r + 0.587 * g + 0.114 * b > 220 ? "#000000" : `#${hex}`;
+  salida[id] = { nombre, patron, color, d: svg.match(/ d="([^"]+)"/)[1] };
 }
 writeFileSync("static/js/vendor/marcas.js",
   `// Generado por scripts/marcas.mjs a partir de Simple Icons. No editar.\nwindow.MARCAS = ${JSON.stringify(salida)};\n`);

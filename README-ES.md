@@ -30,7 +30,7 @@
 
 ## ¿Qué es Lince?
 
-Lince es una aplicación web autoalojada para el **escaneo y monitorización avanzada de tu red local**. Combina **Nmap** y **ARP** para identificar cada dispositivo conectado, clasificarlo como confiable o no confiable, y alertarte al instante vía **Telegram** si algo sospechoso aparece.
+Lince es una aplicación web autoalojada para el **escaneo y monitorización avanzada de tu red local**. Combina **Nmap** y **ARP** para identificar cada dispositivo conectado, clasificarlo como confiable o no confiable, y alertarte al instante con **Apprise** (Telegram, Discord, correo y más) si algo sospechoso aparece.
 
 No requiere configuración manual de interfaz de red: Lince **detecta automáticamente** el segmento de red en el que se ejecuta. Todos los datos se almacenan localmente con **SQLite**, sin dependencias en la nube.
 
@@ -75,7 +75,7 @@ No requiere configuración manual de interfaz de red: Lince **detecta automátic
 | **Dispositivos** | Nombres personalizados, búsqueda de fabricante, escaneo de puertos por dispositivo |
 | **Gestión de confianza** | Marcar/desmarcar dispositivos como confiables directamente desde la tabla o el panel lateral |
 | **Historial** | Registro completo de conexión/desconexión con actualización automática y filtro por MAC |
-| **Alertas** | Notificaciones de Telegram en tiempo real para dispositivos no confiables, enviadas en el idioma seleccionado en la interfaz |
+| **Alertas** | Notificaciones en tiempo real con Apprise (Telegram, Discord, ntfy, correo…) para dispositivos no confiables, enviadas en el idioma seleccionado en la interfaz |
 | **Autenticación** | Inicio de sesión local o SSO vía OIDC (ver más abajo) |
 | **Perfil** | Cambio de nombre visible, correo y contraseña desde el panel lateral de perfil |
 | **Interfaz** | Modo oscuro, cambio de idioma ES/EN/FR, barra lateral adaptable, paneles deslizantes |
@@ -179,7 +179,7 @@ Cada apartado tiene su propia página en el menú lateral:
 - **Historial**: cronología de conexión/desconexión, filtrable por MAC y tipo de evento
 - **Dispositivos confiables**: lista completa con edición de nombre en línea, añadir/eliminar sin recargar
 - **Configuración**: interfaces de red a escanear, sesión, idioma y tema
-- **Notificaciones**: alertas por Telegram
+- **Notificaciones**: alertas con Apprise
 - **Perfil**: nombre visible y credenciales (correo + contraseña)
 
 ---
@@ -325,7 +325,7 @@ No hay ningún objetivo comercial detrás; solo la diversión de construir algo 
 
 ## Notificaciones con Apprise
 
-En **Notificaciones** escribe una URL de [Apprise](https://github.com/caronc/apprise/wiki) por línea (Discord, ntfy, correo, Slack…), o usa la variable `APPRISE_URLS` separándolas con espacios. La imagen en Rust ya trae `apprise`; si ejecutas Lince sin Docker, instálalo aparte.
+En **Notificaciones** escribe una URL de [Apprise](https://github.com/caronc/apprise/wiki) por línea (Discord, ntfy, correo, Slack…), o usa la variable `APPRISE_URLS` separándolas con espacios. Telegram se escribe `tgram://token_del_bot/id_del_chat`; si ya lo tenías configurado (o usas `TELEGRAM_BOT_TOKEN` y `TELEGRAM_CHAT_ID`) se convierte solo. La imagen en Rust ya trae `apprise`; si ejecutas Lince sin Docker, instálalo aparte.
 
 ## Iconos de dispositivos
 
