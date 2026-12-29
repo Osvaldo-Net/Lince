@@ -1,15 +1,14 @@
 // ══════════════════════════════════════════
-// PLANTILLA: fila de MAC confiable (usada al confiar en un dispositivo)
-// Debe coincidir con el <li> de paginas/confiables.html
+// PLANTILLA: fila de MAC confiable (solo se define aquí)
 // ══════════════════════════════════════════
 const CLASE_LI_CONFIABLE = "flex items-center gap-3 px-3.5 py-3 rounded-[10px] border border-slate-200/80 dark:border-slate-800/60 hover:bg-slate-50 dark:hover:bg-dark3/40 transition group";
 
-function htmlLiConfiable(mac) {
+function htmlLiConfiable(mac, d = {}) {
   return `
-    <span class="w-2 h-2 rounded-full bg-brand-400 flex-shrink-0"></span>
+    ${botonIcono({ ...d, mac })}
     <div class="flex-1 min-w-0">
       <div class="flex items-center gap-1.5">
-        <p class="nombre-confiable font-medium text-solid truncate" style="font-size:14px">${t("noName")}</p>
+        <p class="nombre-confiable font-medium text-solid truncate" style="font-size:14px">${txt("noName", "Sin nombre")}</p>
         <button onclick="editarNombreConfiable('${esc(mac)}')" aria-label="Editar nombre" class="p-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 transition flex-shrink-0">
           <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
         </button>
@@ -25,13 +24,14 @@ function htmlLiConfiable(mac) {
 const itemConfiable = mac =>
   $("lista-macs")?.querySelector(`li[data-mac="${esc(mac.toLowerCase())}"]`);
 
-function agregarALista(mac, nombre) {
+function agregarALista(mac, nombre, d = {}) {
   const lista = $("lista-macs");
   if (!lista || itemConfiable(mac)) return;
   const li = document.createElement("li");
   li.dataset.mac = mac.toLowerCase();
   li.className = CLASE_LI_CONFIABLE;
-  li.innerHTML = htmlLiConfiable(mac);
+  li.dataset.fabricante = d.fabricante || "";
+  li.innerHTML = htmlLiConfiable(mac, d);
   if (nombre) li.querySelector(".nombre-confiable").textContent = nombre;
   lista.appendChild(li);
   if (typeof lucide !== "undefined") lucide.createIcons();
@@ -123,6 +123,8 @@ function editarNombreConfiable(mac) {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
+  const inicial = $("confiables-datos");
+  if (inicial) JSON.parse(inicial.textContent).forEach(d => agregarALista(d.mac, d.nombre, d));
   // ── Agregar MAC ───────────────────────────────────────────────────────────
   $("form-agregar")?.addEventListener("submit", async e => {
     e.preventDefault();

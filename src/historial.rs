@@ -70,7 +70,7 @@ mod pruebas {
     use super::*;
 
     fn d(mac: &str) -> Dispositivo {
-        Dispositivo { ip: "1".into(), mac: mac.into(), fabricante: "f".into(), confiable: false, nombre: None }
+        Dispositivo { ip: "1".into(), mac: mac.into(), fabricante: "f".into(), confiable: false, nombre: None, icono: None }
     }
 
     #[test]

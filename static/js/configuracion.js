@@ -7,6 +7,7 @@ async function cargarConfig() {
     const data = await fetch("/api/configuracion").then(r => r.json());
     if (campo("cfg-token"))     campo("cfg-token").value     = data.telegram_token      || "";
     if (campo("cfg-chat"))      campo("cfg-chat").value      = data.telegram_chat_id    || "";
+    if (campo("cfg-apprise"))   campo("cfg-apprise").value   = data.apprise_urls        || "";
     if (campo("cfg-intervalo")) campo("cfg-intervalo").value = data.intervalo_monitoreo || "120";
     if (campo("cfg-session"))   campo("cfg-session").value   = ((parseInt(data.session_timeout) || 28800) / 3600).toFixed(1);
   } catch {
@@ -66,18 +67,22 @@ const datosTelegram = () => ({
   telegram_chat_id: campo("cfg-chat").value.trim()
 });
 
-function guardarNotificaciones() { return enviarConfig(datosTelegram()); }
+const datosApprise = () => ({ apprise_urls: campo("cfg-apprise").value });
 
-async function testTelegram() {
-  // Guardar primero si hay token, luego probar
-  if (datosTelegram().telegram_token) {
-    await postJSON("/api/configuracion", datosTelegram()).catch(() => {});
-  }
-  const res = await postJSON("/api/telegram/test", {}).catch(() => null);
+function guardarNotificaciones() { return enviarConfig({ ...datosTelegram(), ...datosApprise() }); }
+
+// Guarda lo escrito y lanza la prueba del canal.
+async function probarCanal(datos, url) {
+  const guardado = await postJSON("/api/configuracion", datos).catch(() => null);
+  if (!guardado?.success) return mostrarNotificacion(`✕ ${t("cfgError")}`, "error");
+  const res = await postJSON(url, {}).catch(() => null);
   // El backend devuelve una clave (message_key) para traducir según el idioma activo.
   const texto = res?.message_key ? t(res.message_key) : t("cfgError");
   mostrarNotificacion(res?.success ? `✓ ${texto}` : `✕ ${texto}`, res?.success ? "success" : "error");
 }
+
+const testTelegram = () => probarCanal(datosTelegram().telegram_token ? datosTelegram() : {}, "/api/telegram/test");
+const testApprise = () => probarCanal(datosApprise(), "/api/apprise/test");
 
 function setIntervalo(val) { campo("cfg-intervalo").value = val; }
 

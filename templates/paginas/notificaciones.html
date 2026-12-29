@@ -31,6 +31,22 @@
           </div>
         </section>
 
+        <section class="st-row">
+          <div class="st-head">
+            <h2>Apprise</h2>
+            <p data-i18n="appriseDesc">Discord, ntfy, correo, Slack y muchos más. Una URL por línea.</p>
+            <p><a class="text-brand-500 underline" href="https://github.com/caronc/apprise/wiki" target="_blank" rel="noopener noreferrer" data-i18n="appriseHelp">Ver el formato de cada servicio</a></p>
+          </div>
+          <div class="card st-body space-y-3.5">
+            <textarea id="cfg-apprise" rows="4" class="cfg-input w-full font-mono" style="height:auto;padding-top:10px"
+              placeholder="ntfy://mi-tema&#10;discord://webhook_id/webhook_token" autocomplete="off" spellcheck="false"></textarea>
+            <button onclick="testApprise()" class="cfg-chip inline-flex items-center gap-1.5" style="height:34px">
+              <i data-lucide="send" class="w-3.5 h-3.5"></i>
+              <span data-i18n="cfgTestBtn">Probar conexión</span>
+            </button>
+          </div>
+        </section>
+
         <div class="st-actions">
           <button onclick="guardarNotificaciones()" class="pf-btn" data-i18n="cfgSave">Guardar cambios</button>
         </div>

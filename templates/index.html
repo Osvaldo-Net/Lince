@@ -8,6 +8,8 @@
 {% block modales %}{% include "partials/_modal_puertos.html" %}{% endblock %}
 
 {% block scripts %}
+  <script src="{{ url_for('static', filename='js/vendor/marcas.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/dispositivos/iconos.js') }}"></script>
   <script src="{{ url_for('static', filename='js/dispositivos/confiables.js') }}"></script>
   <script src="{{ url_for('static', filename='js/dispositivos/puertos.js') }}"></script>
   <script src="{{ url_for('static', filename='js/estadisticas.js') }}"></script>

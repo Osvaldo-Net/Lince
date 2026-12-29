@@ -23,20 +23,30 @@ fn mostrar(app: &Estado, sesion: &Sesion, plantilla: &str, pagina: &str, datos: 
     vistas::pintar(app, sesion, plantilla, contexto)
 }
 
+/// JSON para incrustar en la página; "<" escapado para que un nombre no cierre el <script>.
+fn incrustar(datos: &impl serde::Serialize) -> String {
+    serde_json::to_string(datos).unwrap_or_else(|_| "[]".into()).replace('<', "\\u003c")
+}
+
 pub async fn inicio(State(app): State<Estado>, Extension(s): Extension<Sesion>) -> Response {
-    let datos = context! { dispositivos => app.escaner.leer() };
+    let datos = context! { datos => incrustar(&app.escaner.leer()) };
     mostrar(&app, &s, "index.html", "inicio", datos)
 }
 
 pub async fn confiables(State(app): State<Estado>, Extension(s): Extension<Sesion>) -> Response {
-    let lista: Vec<Value> = app
+    let vistos = app.escaner.leer();
+    let lista: Vec<serde_json::Value> = app
         .db
         .confiables_con_nombre()
         .unwrap_or_default()
         .into_iter()
-        .map(|(mac, nombre)| context! { mac, nombre })
+        .map(|(mac, nombre)| {
+            let fabricante = vistos.iter().find(|d| d.mac == mac).map(|d| d.fabricante.clone());
+            let icono = app.db.icono(&mac);
+            serde_json::json!({ "mac": mac, "nombre": nombre, "icono": icono, "fabricante": fabricante })
+        })
         .collect();
-    let datos = context! { lista_confiables => lista };
+    let datos = context! { datos => incrustar(&lista) };
     mostrar(&app, &s, "paginas/confiables.html", "confiables", datos)
 }
 

@@ -69,6 +69,18 @@ pub async fn nombrar(State(app): State<Estado>, Extension(s): Extension<Sesion>,
     ok(json!({ "success": true, "mac": mac, "nombre": nombre }))
 }
 
+pub async fn iconar(State(app): State<Estado>, Extension(s): Extension<Sesion>, Json(d): Json<Value>) -> Respuesta {
+    autorizado(&s)?;
+    let Some(mac) = mac_de(&d) else { return mac_no_valida() };
+    let icono = texto(&d, "icono");
+    if icono.len() > 32 || !icono.bytes().all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-') {
+        return con_estado(StatusCode::BAD_REQUEST, json!({ "success": false, "message": "Icono no válido" }));
+    }
+    app.db.guardar_icono(&mac, icono)?;
+    app.escaner.modificar(&mac, |x| x.icono = Some(icono.to_string()).filter(|i| !i.is_empty()));
+    ok(json!({ "success": true }))
+}
+
 pub async fn puertos(
     State(app): State<Estado>,
     Extension(s): Extension<Sesion>,

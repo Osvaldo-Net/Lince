@@ -1,5 +1,5 @@
 //! Escaneo de la red y caché del último resultado.
-use crate::{historial::Historial, red, registro, sesion::ahora, telegram, Estado};
+use crate::{historial::Historial, red, registro, sesion::ahora, avisos, Estado};
 use serde::Serialize;
 use std::{collections::HashMap, sync::RwLock, time::Duration};
 use tokio::sync::Mutex;
@@ -11,6 +11,8 @@ pub struct Dispositivo {
     pub fabricante: String,
     pub confiable: bool,
     pub nombre: Option<String>,
+    /// Elegido por el usuario; si falta, el navegador sugiere uno por fabricante.
+    pub icono: Option<String>,
 }
 
 #[derive(Default)]
@@ -122,7 +124,8 @@ async fn escanear(app: &Estado) -> Option<Vec<Dispositivo>> {
         if !confiable {
             avisar(app, &mac, &ip, &fab, ahora).await;
         }
-        dispositivos.push(Dispositivo { ip, mac, fabricante: fab, confiable, nombre });
+        let icono = app.db.icono(&mac);
+        dispositivos.push(Dispositivo { ip, mac, fabricante: fab, confiable, nombre, icono });
     }
     Some(dispositivos)
 }
@@ -135,7 +138,7 @@ async fn avisar(app: &Estado, mac: &str, ip: &str, fab: &str, ahora: f64) {
         };
         let veces = veces + 1;
         app.db.guardar_deteccion(mac, veces, notificado, ahora)?;
-        if veces >= 3 && !notificado && telegram::alertar(app, mac, ip, fab).await {
+        if veces >= 3 && !notificado && avisos::alertar(app, mac, ip, fab).await {
             app.db.guardar_deteccion(mac, veces, true, ahora)?;
         }
         Ok::<_, rusqlite::Error>(())

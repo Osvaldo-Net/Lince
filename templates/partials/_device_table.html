@@ -21,53 +21,8 @@
           <th data-i18n="ports">Puertos</th>
         </tr>
       </thead>
-      <tbody class="divide-y divide-slate-100 dark:divide-slate-800/50" id="tabla-dispositivos">
-        {% for d in dispositivos %}
-        <tr class="dev-row dispositivo-row transition-colors"
-            data-nombre="{{ (d.nombre or '') | lower }}"
-            data-mac="{{ d.mac | lower }}"
-            data-confianza="{{ 'confiable' if d.confiable else 'no-confiable' }}">
-          <td class="px-5 tabular-nums font-medium text-solid">{{ d.ip }}</td>
-          <td class="px-5 tabular-nums text-slate-400 dark:text-slate-500" style="font-size:13px">{{ d.mac }}</td>
-          <td class="px-5">
-            <div class="flex items-center gap-2">
-              <span class="font-medium text-solid">{{ d.nombre or "?" }}</span>
-              <button onclick="editarNombre('{{ d.mac }}')" aria-label="Editar nombre"
-                class="text-slate-300 hover:text-slate-600 dark:text-slate-600 dark:hover:text-slate-300 transition">
-                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
-              </button>
-            </div>
-          </td>
-          <td class="px-5 text-slate-500 dark:text-slate-400" style="font-size:13px">{{ d.fabricante or "?" }}</td>
-          <td class="px-5">
-            {% if d.confiable %}
-            <span class="badge badge-green"><span data-i18n="trusted">Confiable</span></span>
-            {% else %}
-            <span class="badge badge-red"><span data-i18n="untrusted">No confiable</span></span>
-            {% endif %}
-          </td>
-          <td class="px-5">
-            {% if not d.confiable %}
-            <button onclick="marcarConfiable('{{ d.mac }}', true, this)" class="btn-action btn-trust">
-              <i data-lucide="shield-check"></i>
-              <span data-i18n="trust_btn">Confiar</span>
-            </button>
-            {% else %}
-            <button onclick="marcarConfiable('{{ d.mac }}', false, this)" class="btn-action btn-untrust">
-              <i data-lucide="shield-off"></i>
-              <span data-i18n="untrust_btn">Quitar</span>
-            </button>
-            {% endif %}
-          </td>
-          <td class="px-5">
-            <button onclick="verPuertos('{{ d.ip }}')" class="btn-action btn-neutral">
-              <i data-lucide="scan-search"></i>
-              <span data-i18n="view_ports">Puertos</span>
-            </button>
-          </td>
-        </tr>
-        {% endfor %}
-      </tbody>
+      <tbody class="divide-y divide-slate-100 dark:divide-slate-800/50" id="tabla-dispositivos"></tbody>
     </table>
   </div>
 </div>
+<script type="application/json" id="dispositivos-datos">{{ datos|safe }}</script>

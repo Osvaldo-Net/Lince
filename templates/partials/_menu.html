@@ -1,0 +1,13 @@
+{# Enlaces del menú, comunes al lateral y a la barra del móvil: (url, página, icono, clave, texto) #}
+{% set principal = [
+  ("/", "inicio", "layout-dashboard", "home", "Inicio"),
+  ("/historial", "historial", "activity", "history", "Historial"),
+  ("/confiables", "confiables", "shield-check", "trustedDevices", "Dispositivos Confiables"),
+] %}
+{% set preferencias = [
+  ("/configuracion", "configuracion", "settings", "settings", "Configuración"),
+  ("/notificaciones", "notificaciones", "bell", "notifications", "Notificaciones"),
+] %}
+{% macro enlace(clase, item, pagina) -%}
+<a href="{{ item[0] }}" class="{{ clase }}{% if pagina == item[1] %} active{% endif %}"><i data-lucide="{{ item[2] }}"></i><span data-i18n="{{ item[3] }}">{{ item[4] }}</span></a>
+{%- endmacro %}

@@ -126,3 +126,19 @@
 .dark .st-option { border-color:#262b38; }
 .dark .st-option[aria-pressed="true"] { border-color:#3B82F6; background:rgba(59,130,246,.12); color:#93C5FD; }
 .st-actions[hidden] { display:none; }
+
+/* ── Iconos de dispositivo y su selector ── */
+.dev-icon { width:34px; height:34px; flex-shrink:0; display:inline-flex; align-items:center; justify-content:center; border-radius:10px; border:1px solid rgba(148,163,184,.25); color:#475569; }
+.dev-icon:hover { border-color:#3B82F6; color:#3B82F6; }
+.dark .dev-icon { color:#cbd5e1; }
+.dev-icon svg { width:18px; height:18px; }
+#selector-icono { position:fixed; inset:0; z-index:80; display:flex; align-items:center; justify-content:center; padding:16px; background:rgba(0,0,0,.45); }
+.selector-caja { width:100%; max-width:560px; max-height:85vh; display:flex; flex-direction:column; padding:20px; }
+.selector-lista { overflow-y:auto; overscroll-behavior:contain; }
+.selector-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(92px,1fr)); gap:8px; }
+.selector-titulo { margin:16px 0 8px; font-size:12px; font-weight:600; color:#94a3b8; text-transform:uppercase; letter-spacing:.06em; }
+.icono-opcion { display:flex; flex-direction:column; align-items:center; gap:8px; padding:12px 4px; border-radius:12px; border:1px solid rgba(148,163,184,.2); font-size:11px; text-align:center; color:#475569; }
+.icono-opcion[hidden] { display:none; }
+.icono-opcion:hover { border-color:#3B82F6; color:#3B82F6; }
+.dark .icono-opcion { color:#cbd5e1; }
+.icono-opcion svg { width:22px; height:22px; }

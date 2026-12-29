@@ -8,6 +8,7 @@ RUN cargo build --release --locked
 FROM alpine:3.25
 RUN apk upgrade --no-cache && \
     apk add --no-cache \
+        apprise \
         ca-certificates \
         nmap \
         nmap-nselibs \

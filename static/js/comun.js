@@ -10,6 +10,12 @@ function esc(str) {
     .replace(/'/g, "&#x27;");
 }
 
+// Traducción con texto de reserva mientras los idiomas aún se están cargando.
+function txt(clave, reserva) {
+  const v = t(clave);
+  return v === clave ? reserva : v;
+}
+
 function getCsrfToken() {
   return document.querySelector('meta[name="csrf-token"]')?.content || "";
 }

@@ -1,4 +1,6 @@
 //! Lince: monitorización de la red local.
+mod apprise;
+mod avisos;
 mod config;
 mod db;
 mod escaner;

@@ -314,3 +314,11 @@ Lince is a hobby project, built in my free time out of a personal interest in ne
 There's no commercial goal behind it, just the fun of building something useful for my own home network, and sharing it in case it's useful for yours too.
 
 ---
+
+## Notifications with Apprise
+
+Under **Notifications** enter one [Apprise](https://github.com/caronc/apprise/wiki) URL per line (Discord, ntfy, email, Slack…), or set `APPRISE_URLS` with the URLs separated by spaces. The Rust image already ships `apprise`; if you run Lince without Docker, install it yourself.
+
+## Device icons
+
+Click a device icon to choose its type or brand. Logos come from [Simple Icons](https://simpleicons.org) and belong to their owners; `scripts/marcas.mjs` regenerates the list.

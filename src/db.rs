@@ -31,6 +31,7 @@ CREATE TABLE IF NOT EXISTS usuarios (
 );
 CREATE TABLE IF NOT EXISTS mac_confiables (mac TEXT PRIMARY KEY);
 CREATE TABLE IF NOT EXISTS nombres_dispositivos (mac TEXT PRIMARY KEY, nombre TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS iconos_dispositivos (mac TEXT PRIMARY KEY, icono TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS vendor_cache (oui TEXT PRIMARY KEY, fabricante TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS detecciones_mac (
     mac TEXT PRIMARY KEY, count INTEGER NOT NULL,
@@ -224,6 +225,17 @@ impl Db {
         (leer("TELEGRAM_BOT_TOKEN", "telegram_token"), leer("TELEGRAM_CHAT_ID", "telegram_chat_id"))
     }
 
+    /// URL de Apprise, una por línea. La variable de entorno manda sobre la base de datos.
+    pub fn apprise(&self) -> String {
+        std::env::var("APPRISE_URLS")
+            .ok()
+            .filter(|v| !v.is_empty())
+            // En una variable de entorno se separan con espacios.
+            .map(|v| v.split_whitespace().collect::<Vec<_>>().join("\n"))
+            .or_else(|| self.config("apprise_urls"))
+            .unwrap_or_default()
+    }
+
     pub fn idioma_alertas(&self) -> String {
         self.config("idioma_alertas")
             .filter(|i| crate::config::idioma_valido(i))
@@ -277,6 +289,30 @@ impl Db {
             .optional()
             .ok()
             .flatten()
+    }
+
+    pub fn icono(&self, mac: &str) -> Option<String> {
+        self.conectar()
+            .ok()?
+            .query_row("SELECT icono FROM iconos_dispositivos WHERE mac=?1", [mac], |r| r.get(0))
+            .optional()
+            .ok()
+            .flatten()
+    }
+
+    /// Vacío = volver al icono automático.
+    pub fn guardar_icono(&self, mac: &str, icono: &str) -> Result<()> {
+        let c = self.conectar()?;
+        if icono.is_empty() {
+            c.execute("DELETE FROM iconos_dispositivos WHERE mac=?1", [mac])?;
+        } else {
+            c.execute(
+                "INSERT INTO iconos_dispositivos(mac,icono) VALUES(?1,?2) \
+                 ON CONFLICT(mac) DO UPDATE SET icono=excluded.icono",
+                [mac, icono],
+            )?;
+        }
+        Ok(())
     }
 
     pub fn guardar_nombre(&self, mac: &str, nombre: &str) -> Result<()> {
