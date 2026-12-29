@@ -36,3 +36,9 @@
 .th-orden .flecha { display:inline-block; width:8px; }
 th[aria-sort="ascending"] .flecha::after { content:"↑"; }
 th[aria-sort="descending"] .flecha::after { content:"↓"; }
+
+/* Con ocho columnas: menos aire lateral para que quepan sin desplazar */
+.dt-head th, #tabla-dispositivos td { padding-left:8px; padding-right:8px; }
+.dt-head th:first-child, #tabla-dispositivos td:first-child { padding-left:20px; }
+.dt-head th:last-child, #tabla-dispositivos td:last-child { padding-right:20px; }
+#tabla-dispositivos .badge { white-space:nowrap; }
