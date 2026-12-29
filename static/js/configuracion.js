@@ -5,8 +5,7 @@ const campo = id => document.getElementById(id);
 async function cargarConfig() {
   try {
     const data = await fetch("/api/configuracion").then(r => r.json());
-    if (campo("cfg-token"))     campo("cfg-token").value     = data.telegram_token      || "";
-    if (campo("cfg-chat"))      campo("cfg-chat").value      = data.telegram_chat_id    || "";
+    if (campo("cfg-apprise"))   campo("cfg-apprise").value   = data.apprise_urls        || "";
     if (campo("cfg-intervalo")) campo("cfg-intervalo").value = data.intervalo_monitoreo || "120";
     if (campo("cfg-session"))   campo("cfg-session").value   = ((parseInt(data.session_timeout) || 28800) / 3600).toFixed(1);
   } catch {
@@ -61,23 +60,21 @@ function guardarConfig() {
   return enviarConfig(cambios);
 }
 
-const datosTelegram = () => ({
-  telegram_token: campo("cfg-token").value.trim(),
-  telegram_chat_id: campo("cfg-chat").value.trim()
-});
+const datosApprise = () => ({ apprise_urls: campo("cfg-apprise").value });
 
-function guardarNotificaciones() { return enviarConfig(datosTelegram()); }
+function guardarNotificaciones() { return enviarConfig(datosApprise()); }
 
-async function testTelegram() {
-  // Guardar primero si hay token, luego probar
-  if (datosTelegram().telegram_token) {
-    await postJSON("/api/configuracion", datosTelegram()).catch(() => {});
-  }
-  const res = await postJSON("/api/telegram/test", {}).catch(() => null);
+// Guarda lo escrito y lanza la prueba del canal.
+async function probarCanal(datos, url) {
+  const guardado = await postJSON("/api/configuracion", datos).catch(() => null);
+  if (!guardado?.success) return mostrarNotificacion(`✕ ${t("cfgError")}`, "error");
+  const res = await postJSON(url, {}).catch(() => null);
   // El backend devuelve una clave (message_key) para traducir según el idioma activo.
   const texto = res?.message_key ? t(res.message_key) : t("cfgError");
   mostrarNotificacion(res?.success ? `✓ ${texto}` : `✕ ${texto}`, res?.success ? "success" : "error");
 }
+
+const testApprise = () => probarCanal(datosApprise(), "/api/apprise/test");
 
 function setIntervalo(val) { campo("cfg-intervalo").value = val; }
 

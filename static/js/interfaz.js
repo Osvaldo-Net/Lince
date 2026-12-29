@@ -21,7 +21,7 @@ async function setLang(lang) {
   await setLanguage(lang);
   marcarOpciones();
 
-  // Persistir el idioma en el servidor para que las alertas de Telegram
+  // Persistir el idioma en el servidor para que las alertas
   // (hilo en segundo plano, sin sesión) usen el mismo idioma que la UI.
   try {
     await postJSON("/api/idioma", { idioma: lang });

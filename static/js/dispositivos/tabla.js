@@ -126,24 +126,25 @@ async function escanearAhora() {
   }
 }
 
-// ── Tabla (debe coincidir con partials/_device_table.html) ───────────────
+// ── Tabla: las filas solo se definen aquí ────────────────────────────────
 function crearFila(d) {
   const tr = document.createElement("tr");
   tr.className = "dev-row dispositivo-row transition-colors";
   tr.dataset.nombre    = (d.nombre || "").toLowerCase();
   tr.dataset.mac       = d.mac.toLowerCase();
   tr.dataset.confianza = d.confiable ? "confiable" : "no-confiable";
+  tr.dataset.fabricante = d.fabricante || "";
 
   const badgeConf = d.confiable
-    ? `<span class="badge badge-green"><span data-i18n="trusted">${t("trusted")}</span></span>`
-    : `<span class="badge badge-red"><span data-i18n="untrusted">${t("untrusted")}</span></span>`;
+    ? `<span class="badge badge-green"><span data-i18n="trusted">${txt("trusted", "Confiable")}</span></span>`
+    : `<span class="badge badge-red"><span data-i18n="untrusted">${txt("untrusted", "No confiable")}</span></span>`;
 
   const btnAccion = d.confiable
-    ? `<button onclick="marcarConfiable('${esc(d.mac)}',false,this)" class="btn-action btn-untrust"><i data-lucide="shield-off"></i> <span data-i18n="untrust_btn">${t("untrust_btn")}</span></button>`
-    : `<button onclick="marcarConfiable('${esc(d.mac)}',true,this)"  class="btn-action btn-trust"><i data-lucide="shield-check"></i> <span data-i18n="trust_btn">${t("trust_btn")}</span></button>`;
+    ? `<button onclick="marcarConfiable('${esc(d.mac)}',false,this)" class="btn-action btn-untrust"><i data-lucide="shield-off"></i> <span data-i18n="untrust_btn">${txt("untrust_btn", "Quitar")}</span></button>`
+    : `<button onclick="marcarConfiable('${esc(d.mac)}',true,this)"  class="btn-action btn-trust"><i data-lucide="shield-check"></i> <span data-i18n="trust_btn">${txt("trust_btn", "Confiar")}</span></button>`;
 
   tr.innerHTML = `
-    <td class="px-5 tabular-nums font-medium text-solid">${esc(d.ip)}</td>
+    <td class="px-5 tabular-nums font-medium text-solid"><div class="flex items-center gap-3">${botonIcono(d)}<span>${esc(d.ip)}</span></div></td>
     <td class="px-5 tabular-nums text-slate-400 dark:text-slate-500" style="font-size:13px">${esc(d.mac)}</td>
     <td class="px-5">
       <div class="flex items-center gap-2">
@@ -158,7 +159,7 @@ function crearFila(d) {
     <td class="px-5">${btnAccion}</td>
     <td class="px-5">
       <button onclick="verPuertos('${esc(d.ip)}')" class="btn-action btn-neutral">
-        <i data-lucide="scan-search"></i> <span data-i18n="view_ports">${t("view_ports")}</span>
+        <i data-lucide="scan-search"></i> <span data-i18n="view_ports">${txt("view_ports", "Puertos")}</span>
       </button>
     </td>`;
   return tr;
@@ -216,6 +217,9 @@ const aplicarFiltros = () => {
 };
 
 document.addEventListener("DOMContentLoaded", () => {
+  // Primer pintado con los datos que trae la página.
+  const inicial = $("dispositivos-datos");
+  if (inicial) actualizarTabla(JSON.parse(inicial.textContent));
   $("trustBtn")?.addEventListener("click", () => $("trustMenu")?.classList.toggle("hidden"));
   $("filtro-nombre")?.addEventListener("input", aplicarFiltros);
   $("filtro-mac")?.addEventListener("input",    aplicarFiltros);

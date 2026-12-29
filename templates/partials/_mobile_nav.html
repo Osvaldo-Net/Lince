@@ -1,24 +1,9 @@
 {# _mobile_nav.html — Navegación inferior para móvil #}
-
+{% from "partials/_menu.html" import principal, enlace %}
 <nav id="mobile-nav" class="justify-around items-center sm:hidden">
-  <a href="/" class="mn-item{% if pagina == 'inicio' %} active{% endif %}">
-      <i data-lucide="layout-dashboard"></i>
-      <span data-i18n="home">Inicio</span>
-    </a>
-  <button onclick="escanearAhora()" class="mn-item mn-primary">
-    <i data-lucide="radar"></i>
-    <span data-i18n="scan">Escanear</span>
-  </button>
-  <a href="/historial" class="mn-item{% if pagina == 'historial' %} active{% endif %}">
-    <i data-lucide="activity"></i>
-    <span data-i18n="history">Historial</span>
-  </a>
-  <a href="/confiables" class="mn-item{% if pagina == 'confiables' %} active{% endif %}">
-      <i data-lucide="shield-check"></i>
-      <span data-i18n="filterTrusted">Confiables</span>
-    </a>
-  <a href="/perfil" class="mn-item{% if pagina == 'perfil' %} active{% endif %}">
-      <i data-lucide="user"></i>
-      <span data-i18n="profileTitle">Perfil</span>
-    </a>
+  {{ enlace("mn-item", principal[0], pagina) }}
+  <button onclick="escanearAhora()" class="mn-item mn-primary"><i data-lucide="radar"></i><span data-i18n="scan">Escanear</span></button>
+  {{ enlace("mn-item", principal[1], pagina) }}
+  {{ enlace("mn-item", ("/confiables", "confiables", "shield-check", "filterTrusted", "Confiables"), pagina) }}
+  {{ enlace("mn-item", ("/perfil", "perfil", "user", "profileTitle", "Perfil"), pagina) }}
 </nav>

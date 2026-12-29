@@ -89,6 +89,7 @@ pub fn crear(estado: Estado) -> Router {
         .route("/api/agregar", post(dispositivos::agregar))
         .route("/api/eliminar", post(dispositivos::eliminar))
         .route("/api/nombrar", post(dispositivos::nombrar))
+        .route("/api/icono", post(dispositivos::iconar))
         .route("/api/puertos", post(dispositivos::puertos))
         .route("/api/historial", get(historial::listar))
         .route("/api/historial/limpiar", post(historial::limpiar))
@@ -96,7 +97,7 @@ pub fn crear(estado: Estado) -> Router {
         .route("/api/idioma", post(configuracion::idioma))
         .route("/api/interfaces", get(configuracion::interfaces))
         .route("/api/configuracion", get(configuracion::leer).post(configuracion::guardar))
-        .route("/api/telegram/test", post(configuracion::probar_telegram))
+        .route("/api/apprise/test", post(configuracion::probar_apprise))
         .nest_service("/static", tower_http::services::ServeDir::new("static"))
         // La última capa añadida es la primera en ejecutarse.
         .layer(middleware::from_fn_with_state(estado.clone(), sesion::capa))

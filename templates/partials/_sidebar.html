@@ -1,3 +1,4 @@
+{% from "partials/_menu.html" import principal, preferencias, enlace %}
 {# _sidebar.html — Sidebar desktop, plano y minimalista #}
 
 <aside id="sidebar"
@@ -20,33 +21,9 @@
       <span data-i18n="scan">Escanear</span>
     </button>
 
-    <a href="/" class="nav-item{% if pagina == 'inicio' %} active{% endif %}">
-      <i data-lucide="layout-dashboard"></i>
-      <span data-i18n="home">Inicio</span>
-    </a>
-
-    <a href="/historial" class="nav-item{% if pagina == 'historial' %} active{% endif %}">
-      <i data-lucide="activity"></i>
-      <span data-i18n="history">Historial</span>
-    </a>
-
-    <a href="/confiables" class="nav-item{% if pagina == 'confiables' %} active{% endif %}">
-      <i data-lucide="shield-check"></i>
-      <span data-i18n="trustedDevices">Dispositivos Confiables</span>
-    </a>
-
+    {% for item in principal %}{{ enlace("nav-item", item, pagina) }}{% endfor %}
     <p class="nav-section" data-i18n="sectionPrefs">Preferencias</p>
-
-    <a href="/configuracion" class="nav-item{% if pagina == 'configuracion' %} active{% endif %}">
-      <i data-lucide="settings"></i>
-      <span data-i18n="settings">Configuración</span>
-    </a>
-
-    <a href="/notificaciones" class="nav-item{% if pagina == 'notificaciones' %} active{% endif %}">
-      <i data-lucide="bell"></i>
-      <span data-i18n="notifications">Notificaciones</span>
-    </a>
-
+    {% for item in preferencias %}{{ enlace("nav-item", item, pagina) }}{% endfor %}
   </nav>
 
   <!-- Bottom -->

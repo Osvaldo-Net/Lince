@@ -1,4 +1,6 @@
 //! Lince: monitorización de la red local.
+mod apprise;
+mod avisos;
 mod config;
 mod db;
 mod escaner;
@@ -9,7 +11,6 @@ mod registro;
 mod rutas;
 mod seguridad;
 mod sesion;
-mod telegram;
 mod vistas;
 
 use std::{net::SocketAddr, sync::Arc};

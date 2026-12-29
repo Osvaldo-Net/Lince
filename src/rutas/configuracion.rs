@@ -1,10 +1,11 @@
-//! Ajustes, idioma de alertas, interfaces y prueba de Telegram.
+//! Ajustes, idioma de alertas, interfaces y pruebas de notificación.
 use super::{autorizado, con_estado, ok, texto, Respuesta};
 use crate::{
+    apprise,
     config::{idioma_valido, mensaje_prueba, CACHE_INTERVALO, SESION_DEFECTO},
     escaner, red,
     sesion::Sesion,
-    telegram, Estado,
+    Estado,
 };
 use axum::{
     extract::{Extension, State},
@@ -41,11 +42,9 @@ pub async fn interfaces(State(app): State<Estado>, Extension(s): Extension<Sesio
 
 pub async fn leer(State(app): State<Estado>, Extension(s): Extension<Sesion>) -> Respuesta {
     autorizado(&s)?;
-    let (token, chat) = app.db.telegram();
     let config = |clave: &str, defecto: u64| app.db.config(clave).unwrap_or_else(|| defecto.to_string());
     ok(json!({
-        "telegram_token": token,
-        "telegram_chat_id": chat,
+        "apprise_urls": app.db.apprise(),
         "intervalo_monitoreo": config("intervalo_monitoreo", CACHE_INTERVALO),
         "session_timeout": config("session_timeout", SESION_DEFECTO),
         "idioma_alertas": app.db.idioma_alertas(),
@@ -80,10 +79,11 @@ pub async fn guardar(State(app): State<Estado>, Extension(s): Extension<Sesion>,
             tokio::spawn(async move { escaner::actualizar(&tarea).await });
         }
     }
-    for clave in ["telegram_token", "telegram_chat_id"] {
-        if d.get(clave).is_some() {
-            app.db.guardar_config(clave, texto(&d, clave).trim())?;
-        }
+    if d.get("apprise_urls").is_some() {
+        let Some(urls) = apprise::urls(texto(&d, "apprise_urls")) else {
+            return error("URL de Apprise no válida");
+        };
+        app.db.guardar_config("apprise_urls", &urls.join("\n"))?;
     }
     if let Some(v) = d.get("intervalo_monitoreo") {
         let Some(n) = entero(v) else { return error("Intervalo inválido") };
@@ -99,18 +99,16 @@ pub async fn guardar(State(app): State<Estado>, Extension(s): Extension<Sesion>,
     ok(json!({ "success": true }))
 }
 
-pub async fn probar_telegram(State(app): State<Estado>, Extension(s): Extension<Sesion>) -> Respuesta {
+pub async fn probar_apprise(State(app): State<Estado>, Extension(s): Extension<Sesion>) -> Respuesta {
     autorizado(&s)?;
-    let (token, chat) = app.db.telegram();
-    // Se devuelven claves, no textos: el navegador las traduce.
-    if token.is_empty() || chat.is_empty() {
-        return ok(json!({ "success": false, "message_key": "cfgTelegramNotSet" }));
-    }
-    match telegram::enviar(&app, &token, &chat, mensaje_prueba(&app.db.idioma_alertas())).await {
-        Ok(enviado) => ok(json!({
-            "success": enviado,
-            "message_key": if enviado { "cfgTelegramTestOk" } else { "cfgTelegramTestFail" },
-        })),
-        Err(_) => ok(json!({ "success": false, "message_key": "cfgTelegramConnError" })),
+    let resultado = |exito: bool, clave: &str| ok(json!({ "success": exito, "message_key": clave }));
+    let guardadas = app.db.apprise();
+    let Some(urls) = apprise::urls(&guardadas).filter(|u| !u.is_empty()) else {
+        return resultado(false, "appriseNotSet");
+    };
+    match apprise::enviar(&urls, mensaje_prueba(&app.db.idioma_alertas())).await {
+        Ok(()) => resultado(true, "appriseOk"),
+        Err(apprise::Fallo::NoInstalado) => resultado(false, "appriseMissing"),
+        Err(_) => resultado(false, "appriseFail"),
     }
 }
