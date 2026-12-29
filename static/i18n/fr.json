@@ -36,9 +36,6 @@
   "trust_btn": "Approuver",
   "untrust_btn": "Retirer",
   "view_ports": "Ports",
-
-  "filterName": "Filtrer par nom",
-  "filterMac": "Filtrer par MAC",
   "filterAll": "Tous",
   "filterTrusted": "Approuvés",
   "filterUntrusted": "Non approuvés",
@@ -182,5 +179,6 @@
   "appriseNotSet": "Saisissez d’abord au moins une URL",
   "appriseOk": "Notification de test envoyée",
   "appriseFail": "Envoi impossible. Vérifiez les URL",
-  "appriseMissing": "Apprise n’est pas installé sur ce serveur"
+  "appriseMissing": "Apprise n’est pas installé sur ce serveur",
+  "firstSeen": "Vu depuis"
 }

@@ -10,13 +10,9 @@
   {% if pagina == 'inicio' %}
   <!-- Filtros -->
   <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-    <div class="relative">
+    <div class="relative sm:col-span-2">
       <i data-lucide="search" class="tb-icon"></i>
-      <input id="filtro-nombre" type="text" data-i18n="filterName" placeholder="Filtrar por nombre" class="tb-input" />
-    </div>
-    <div class="relative">
-      <i data-lucide="hash" class="tb-icon"></i>
-      <input id="filtro-mac" type="text" data-i18n="filterMac" placeholder="Filtrar por MAC" class="tb-input" />
+      <input id="filtro-texto" type="search" data-i18n="historyQuery" placeholder="Buscar por MAC, IP o nombre" class="tb-input" />
     </div>
     <div class="relative">
       <button id="trustBtn" class="tb-input tb-select">

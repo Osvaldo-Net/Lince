@@ -32,6 +32,7 @@ CREATE TABLE IF NOT EXISTS usuarios (
 CREATE TABLE IF NOT EXISTS mac_confiables (mac TEXT PRIMARY KEY);
 CREATE TABLE IF NOT EXISTS nombres_dispositivos (mac TEXT PRIMARY KEY, nombre TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS iconos_dispositivos (mac TEXT PRIMARY KEY, icono TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS primeras_detecciones (mac TEXT PRIMARY KEY, visto REAL NOT NULL);
 CREATE TABLE IF NOT EXISTS vendor_cache (oui TEXT PRIMARY KEY, fabricante TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS detecciones_mac (
     mac TEXT PRIMARY KEY, count INTEGER NOT NULL,
@@ -119,6 +120,12 @@ impl Db {
         }
         c.execute_batch(INDICES)?;
         self.migrar_telegram()?;
+        // Instalaciones anteriores: lo más antiguo que se sabe es lo que quede en el historial.
+        c.execute(
+            "INSERT OR IGNORE INTO primeras_detecciones(mac,visto) \
+             SELECT mac, MIN(visto_en) FROM historial_dispositivos GROUP BY mac",
+            [],
+        )?;
 
         let total: i64 = c.query_row("SELECT COUNT(*) FROM usuarios", [], |r| r.get(0))?;
         if total == 0 {
@@ -304,6 +311,13 @@ impl Db {
             .flatten()
     }
 
+    /// Momento en que se vio el equipo por primera vez; si es nuevo, se anota `ahora`.
+    pub fn visto_desde(&self, mac: &str, ahora: f64) -> Result<f64> {
+        let c = self.conectar()?;
+        c.execute("INSERT OR IGNORE INTO primeras_detecciones(mac,visto) VALUES(?1,?2)", rusqlite::params![mac, ahora])?;
+        c.query_row("SELECT visto FROM primeras_detecciones WHERE mac=?1", [mac], |r| r.get(0))
+    }
+
     pub fn icono(&self, mac: &str) -> Option<String> {
         self.conectar()
             .ok()?
@@ -409,6 +423,21 @@ mod pruebas_telegram {
         db.migrar_telegram().unwrap();
         assert_eq!(db.config("apprise_urls").unwrap(), "ntfy://a\ntgram://1:abc/-100");
         assert!(db.config("telegram_token").is_none());
+        let _ = std::fs::remove_file(ruta);
+    }
+}
+
+#[cfg(test)]
+mod pruebas_visto {
+    use super::*;
+
+    #[test]
+    fn la_primera_deteccion_no_cambia() {
+        let ruta = std::env::temp_dir().join(format!("lince-visto-{}.db", std::process::id()));
+        let db = Db::new(ruta.to_str().unwrap());
+        db.conectar().unwrap().execute_batch(ESQUEMA).unwrap();
+        assert_eq!(db.visto_desde("aa", 100.0).unwrap(), 100.0);
+        assert_eq!(db.visto_desde("aa", 900.0).unwrap(), 100.0);
         let _ = std::fs::remove_file(ruta);
     }
 }
