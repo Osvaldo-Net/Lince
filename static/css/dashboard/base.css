@@ -13,7 +13,7 @@ svg.lucide { stroke-width:1.5; }
   border:1px solid #e5e7eb;
   border-radius:14px;
 }
-.dark .card { background:#11141b; border-color:#232838; }
+.dark .card { background:#14252E; border-color:#24404E; }
 
 /* Alertas apagadas */
 .alert-box {
@@ -34,7 +34,7 @@ svg.lucide { stroke-width:1.5; }
   background:#fff; border:1px solid #e5e7eb; border-radius:12px;
   box-shadow:0 8px 24px -10px rgba(15,23,42,.18);
 }
-.dark .toast-panel { background:#161a24; border-color:#262b38; }
+.dark .toast-panel { background:#182D37; border-color:#284655; }
 .toast-btn-primary {
   background:#2C5468; color:#fff; font-weight:600; border-radius:8px;
   padding:6px 14px; font-size:12px; transition:background-color .15s;
@@ -49,10 +49,13 @@ html { scrollbar-gutter:stable; }
 ::-webkit-scrollbar-button { display:none; }
 ::-webkit-scrollbar-thumb  { background:#cbd5e1; border:3px solid transparent; border-radius:10px; background-clip:content-box; }
 ::-webkit-scrollbar-thumb:hover       { background-color:#94a3b8; }
-.dark ::-webkit-scrollbar-thumb       { background-color:#2f3647; }
-.dark ::-webkit-scrollbar-thumb:hover { background-color:#475069; }
+.dark ::-webkit-scrollbar-thumb       { background-color:#2F5061; }
+.dark ::-webkit-scrollbar-thumb:hover { background-color:#456E83; }
 /* Firefox no admite lo anterior */
 @supports not selector(::-webkit-scrollbar) {
   * { scrollbar-width:thin; scrollbar-color:#cbd5e1 transparent; }
-  .dark * { scrollbar-color:#2f3647 transparent; }
+  .dark * { scrollbar-color:#2F5061 transparent; }
 }
+
+/* Modo noche: los grises apagados se aclaran sobre el fondo verde */
+.dark .text-slate-500, .dark .dark\:text-slate-500, .dark .stat-desc, .dark .dt-head th { color:#7F9BAB; }

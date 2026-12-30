@@ -5,7 +5,7 @@
 }
 .pf-input::placeholder { color:#94a3b8; }
 .pf-input:focus { border-color:#3F7A92; box-shadow:0 0 0 3px rgba(63,122,146,.15); }
-.dark .pf-input { background:#0b0d12; border-color:#232838; color:#f1f5f9; }
+.dark .pf-input { background:#0E1A21; border-color:#24404E; color:#f1f5f9; }
 .pf-label { display:block; font-size:13px; color:#64748b; margin-bottom:6px; }
 .dark .pf-label { color:#94a3b8; }
 .pf-title { font-size:15px; font-weight:600; letter-spacing:-.01em; margin-bottom:14px; }

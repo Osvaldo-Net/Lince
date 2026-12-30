@@ -4,7 +4,7 @@
 @media (prefers-reduced-motion: reduce) { .enter { animation:none; } }
 /* Panel de marca: retícula de puntos sutil + un solo resplandor */
 .brand-panel {
-  background-color:#0b0d12;
+  background-color:#0E1A21;
   background-image:
     radial-gradient(circle at 20% 110%, rgba(63,122,146,.22), transparent 55%),
     radial-gradient(rgba(255,255,255,.06) 1px, transparent 1px);
@@ -19,7 +19,7 @@
 }
 .field:focus { border-color:#2C5468; box-shadow:0 0 0 3px rgba(8,145,178,.14); }
 .field::placeholder { color:#94a3b8; font-weight:400; }
-.dark .field { background:#11141b; border-color:#262b38; color:#f1f5f9; }
+.dark .field { background:#14252E; border-color:#284655; color:#f1f5f9; }
 .dark .field:focus { border-color:#7DB4C9; box-shadow:0 0 0 3px rgba(125,180,201,.18); }
 .field-icon {
   position:absolute; left:12px; top:50%; transform:translateY(-50%);

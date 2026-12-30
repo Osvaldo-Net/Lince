@@ -5,7 +5,7 @@
 }
 .tb-input::placeholder { color:#94a3b8; }
 .tb-input:focus { border-color:#3F7A92; box-shadow:0 0 0 3px rgba(63,122,146,.15); }
-.dark .tb-input { background:#11141b; border-color:#232838; color:#f1f5f9; }
+.dark .tb-input { background:#14252E; border-color:#24404E; color:#f1f5f9; }
 .dark .tb-input:focus { border-color:#3F7A92; }
 .tb-icon { position:absolute; left:12px; top:50%; transform:translateY(-50%); width:16px; height:16px; color:#94a3b8; pointer-events:none; }
 .tb-select { display:flex; align-items:center; justify-content:space-between; cursor:pointer; text-align:left; padding-left:12px; }

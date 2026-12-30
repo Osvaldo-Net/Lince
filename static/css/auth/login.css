@@ -5,9 +5,9 @@
   display:flex; align-items:center; justify-content:center; gap:8px; text-decoration:none;
 }
 .btn-sso:hover { background:#f8fafc; border-color:#c7d0db; }
-.dark .btn-sso { background:#11141b; color:#f1f5f9; border-color:#262b38; }
-.dark .btn-sso:hover { background:#1a1e28; border-color:#333949; }
+.dark .btn-sso { background:#14252E; color:#f1f5f9; border-color:#284655; }
+.dark .btn-sso:hover { background:#1C333F; border-color:#35596B; }
 .divider-or { display:flex; align-items:center; gap:12px; color:#94a3b8; font-size:12px; margin:20px 0; }
 .divider-or::before, .divider-or::after { content:""; flex:1; height:1px; background:#e2e8f0; }
-.dark .divider-or::before, .dark .divider-or::after { background:#262b38; }
+.dark .divider-or::before, .dark .divider-or::after { background:#284655; }
     .btn-sso:focus-visible { outline:2px solid #7DB4C9; outline-offset:2px; }

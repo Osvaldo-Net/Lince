@@ -25,8 +25,8 @@
 .card .btn-action svg { width:14px; height:14px; }
 .card .btn-trust { color:#2C5468 !important; }
 .card .btn-trust:hover { background:#EAF2FA !important; border-color:#C3D9E4 !important; }
-.dark .card .btn-action { border-color:#262b38 !important; color:#94a3b8 !important; }
-.dark .card .btn-action:hover { background:#1a1e28 !important; border-color:#333949 !important; }
+.dark .card .btn-action { border-color:#284655 !important; color:#94a3b8 !important; }
+.dark .card .btn-action:hover { background:#1C333F !important; border-color:#35596B !important; }
 .dark .card .btn-trust { color:#7DB4C9 !important; }
 .dark .card .btn-trust:hover { background:rgba(63,122,146,.1) !important; }
 
