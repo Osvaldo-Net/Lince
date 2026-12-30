@@ -180,5 +180,8 @@
   "appriseOk": "Notificación de prueba enviada",
   "appriseFail": "No se pudo enviar. Revisa las URL",
   "appriseMissing": "Apprise no está instalado en este servidor",
-  "firstSeen": "Visto desde"
+  "firstSeen": "Visto desde",
+  "searchDevice": "Buscar equipo...",
+  "agoTime": "hace {{t}}",
+  "justNow": "hace un momento"
 }

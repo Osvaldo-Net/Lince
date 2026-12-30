@@ -11,7 +11,7 @@
   background:transparent !important; font-size:13px; font-weight:500; border-radius:0;
 }
 .card .badge::before { content:""; width:7px; height:7px; border-radius:50%; background:currentColor; }
-.card .badge-green { color:#2563EB !important; }
+.card .badge-green { color:#2C5468 !important; }
 .card .badge-red   { color:#94a3b8 !important; }
 
 /* Botones fantasma */
@@ -23,16 +23,16 @@
 }
 .card .btn-action:hover { background:#f5f6f8 !important; border-color:#d5dae1 !important; }
 .card .btn-action svg { width:14px; height:14px; }
-.card .btn-trust { color:#2563EB !important; }
-.card .btn-trust:hover { background:#EFF6FF !important; border-color:#BFDBFE !important; }
+.card .btn-trust { color:#2C5468 !important; }
+.card .btn-trust:hover { background:#EAF2FA !important; border-color:#C3D9E4 !important; }
 .dark .card .btn-action { border-color:#262b38 !important; color:#94a3b8 !important; }
 .dark .card .btn-action:hover { background:#1a1e28 !important; border-color:#333949 !important; }
-.dark .card .btn-trust { color:#60A5FA !important; }
-.dark .card .btn-trust:hover { background:rgba(59,130,246,.1) !important; }
+.dark .card .btn-trust { color:#7DB4C9 !important; }
+.dark .card .btn-trust:hover { background:rgba(63,122,146,.1) !important; }
 
 /* Cabeceras para ordenar */
 .th-orden { display:inline-flex; align-items:center; gap:4px; white-space:nowrap; font:inherit; color:inherit; }
-.th-orden:hover, th[aria-sort] .th-orden { color:#3B82F6; }
+.th-orden:hover, th[aria-sort] .th-orden { color:#3F7A92; }
 .th-orden .flecha { display:inline-block; width:8px; }
 th[aria-sort="ascending"] .flecha::after { content:"↑"; }
 th[aria-sort="descending"] .flecha::after { content:"↓"; }
@@ -42,3 +42,6 @@ th[aria-sort="descending"] .flecha::after { content:"↓"; }
 .dt-head th:first-child, #tabla-dispositivos td:first-child { padding-left:20px; }
 .dt-head th:last-child, #tabla-dispositivos td:last-child { padding-right:20px; }
 #tabla-dispositivos .badge { white-space:nowrap; }
+
+.dark .card .badge-green { color:#7DB4C9 !important; }
+.celda-visto { max-width:170px; }

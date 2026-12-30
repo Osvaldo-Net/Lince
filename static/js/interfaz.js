@@ -62,10 +62,34 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
+  // ── Lateral: completo o solo iconos ──────────────────────────────────────
+  const plegar = compacto => {
+    root.classList.toggle("sb-compacto", compacto);
+    try { localStorage.setItem("barraCompacta", compacto); } catch {}
+    nombrarIconos();
+  };
+  // Sin texto a la vista, el nombre de cada opción sale al pasar el ratón.
+  const nombrarIconos = () => {
+    const compacto = root.classList.contains("sb-compacto");
+    document.querySelectorAll("#sidebar .nav-item").forEach(el => {
+      const texto = el.querySelector("span, p")?.textContent.trim();
+      if (compacto && texto) el.title = texto;
+      else el.removeAttribute("title");
+    });
+  };
+  $("sb-plegar")?.addEventListener("click", () => plegar(!root.classList.contains("sb-compacto")));
+  $("sb-lupa")?.addEventListener("click", () => { plegar(false); $("filtro-texto")?.focus(); });
+  document.addEventListener("langchange", nombrarIconos);
+  nombrarIconos();
+
   // ── Menú responsive ───────────────────────────────────────────────────────
   $("toggleMenu")?.addEventListener("click", () => {
     $("sidebar")?.classList.toggle("-translate-x-full");
     $("overlay")?.classList.toggle("hidden");
+  });
+  // En el móvil, Enter en el buscador cierra el menú para ver el resultado.
+  $("sidebar")?.addEventListener("keydown", e => {
+    if (e.key === "Enter" && e.target.id === "filtro-texto") $("overlay")?.click();
   });
   $("overlay")?.addEventListener("click", () => {
     $("sidebar")?.classList.add("-translate-x-full");

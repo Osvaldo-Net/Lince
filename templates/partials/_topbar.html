@@ -1,33 +1,5 @@
-{# _topbar.html — Barra superior con filtros #}
+{# _topbar.html — Barra superior del móvil (en escritorio todo está en el lateral) #}
 
-<div class="sticky top-0 z-30 bg-white/90 dark:bg-dark1/90 backdrop-blur-sm px-4 sm:px-6 pt-4 pb-3 border-b border-slate-100 dark:border-slate-800/60{% if pagina != 'inicio' %} sm:hidden{% endif %}">
-
-  <!-- Móvil: título -->
-  <div class="flex items-center justify-between mb-3 sm:hidden">
-    <span class="pl-9 font-display font-bold text-slate-900 dark:text-white" style="font-size:16px;letter-spacing:-.02em">Lince</span>
-  </div>
-
-  {% if pagina == 'inicio' %}
-  <!-- Filtros -->
-  <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-    <div class="relative sm:col-span-2">
-      <i data-lucide="search" class="tb-icon"></i>
-      <input id="filtro-texto" type="search" data-i18n="historyQuery" placeholder="Buscar por MAC, IP o nombre" class="tb-input" />
-    </div>
-    <div class="relative">
-      <button id="trustBtn" class="tb-input tb-select">
-        <div class="flex items-center gap-2">
-          <span id="trust-dot" class="inline-block w-2 h-2 rounded-full bg-slate-400 flex-shrink-0"></span>
-          <span id="trustLabel" data-i18n="filterAll">Todos</span>
-        </div>
-        <i data-lucide="chevrons-up-down" class="w-4 h-4 text-slate-400 flex-shrink-0"></i>
-      </button>
-      <div id="trustMenu" class="dropdown-menu hidden">
-        <button onclick="setTrustFilter('all')" class="dropdown-item"><span class="w-2 h-2 rounded-full bg-slate-400 flex-shrink-0"></span><span data-i18n="filterAll">Todos</span></button>
-        <button onclick="setTrustFilter('trusted')" class="dropdown-item"><span class="w-2 h-2 rounded-full bg-brand-400 flex-shrink-0"></span><span data-i18n="filterTrusted">Confiables</span></button>
-        <button onclick="setTrustFilter('untrusted')" class="dropdown-item"><span class="w-2 h-2 rounded-full bg-slate-300 flex-shrink-0"></span><span data-i18n="filterUntrusted">No confiables</span></button>
-      </div>
-    </div>
-  </div>
-  {% endif %}
+<div class="sticky top-0 z-30 bg-white/90 dark:bg-dark1/90 backdrop-blur-sm px-4 pt-4 pb-3 border-b border-slate-100 dark:border-slate-800/60 sm:hidden">
+  <span class="pl-9 font-display font-bold text-slate-900 dark:text-white" style="font-size:16px;letter-spacing:-.02em">Lince</span>
 </div>

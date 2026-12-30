@@ -1,11 +1,30 @@
 {# _device_table.html — Lista de dispositivos, estilo plano #}
 
-<div class="card overflow-hidden stagger-1 fade-in">
-  <div class="px-5 pt-5 pb-4">
+<div class="card stagger-1 fade-in">
+  <div class="px-5 pt-5 pb-4 flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+    <div>
     <h2 class="font-display font-bold text-solid" style="font-size:18px;letter-spacing:-.02em" data-i18n="devicesTitle">Dispositivos en red</h2>
     <p class="text-slate-400 dark:text-slate-500 mt-1 hidden sm:block" style="font-size:13px" data-i18n="devicesDesc">
       Dispositivos detectados en el último escaneo. Marca como confiables los que reconoces.
     </p>
+    </div>
+    <div class="flex flex-col sm:flex-row gap-2">
+      <div id="buscador-movil" class="sm:hidden"></div>
+    <div class="relative w-full sm:w-52">
+      <button id="trustBtn" class="tb-input tb-select">
+        <div class="flex items-center gap-2">
+          <span id="trust-dot" class="inline-block w-2 h-2 rounded-full bg-slate-400 flex-shrink-0"></span>
+          <span id="trustLabel" data-i18n="filterAll">Todos</span>
+        </div>
+        <i data-lucide="chevrons-up-down" class="w-4 h-4 text-slate-400 flex-shrink-0"></i>
+      </button>
+      <div id="trustMenu" class="dropdown-menu hidden">
+        <button onclick="setTrustFilter('all')" class="dropdown-item"><span class="w-2 h-2 rounded-full bg-slate-400 flex-shrink-0"></span><span data-i18n="filterAll">Todos</span></button>
+        <button onclick="setTrustFilter('trusted')" class="dropdown-item"><span class="w-2 h-2 rounded-full bg-brand-400 flex-shrink-0"></span><span data-i18n="filterTrusted">Confiables</span></button>
+        <button onclick="setTrustFilter('untrusted')" class="dropdown-item"><span class="w-2 h-2 rounded-full bg-slate-300 flex-shrink-0"></span><span data-i18n="filterUntrusted">No confiables</span></button>
+      </div>
+    </div>
+    </div>
   </div>
 
   <div class="overflow-x-auto no-scroll">

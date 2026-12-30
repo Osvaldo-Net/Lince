@@ -4,10 +4,10 @@
   transition:border-color .15s, box-shadow .15s; font-family:"Inter",sans-serif;
 }
 .cf-input::placeholder { color:#94a3b8; }
-.cf-input:focus { border-color:#3B82F6; box-shadow:0 0 0 3px rgba(59,130,246,.15); }
+.cf-input:focus { border-color:#3F7A92; box-shadow:0 0 0 3px rgba(63,122,146,.15); }
 .dark .cf-input { background:#0b0d12; border-color:#232838; color:#f1f5f9; }
 .cf-btn {
   height:38px; padding:0 14px; border-radius:10px; font-size:13.5px; font-weight:600;
-  color:#fff; background:#2563EB; transition:background-color .15s; flex-shrink:0;
+  color:#fff; background:#2C5468; transition:background-color .15s; flex-shrink:0;
 }
-.cf-btn:hover { background:#1D4ED8; }
+.cf-btn:hover { background:#243F50; }

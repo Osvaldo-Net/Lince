@@ -36,10 +36,10 @@ svg.lucide { stroke-width:1.5; }
 }
 .dark .toast-panel { background:#161a24; border-color:#262b38; }
 .toast-btn-primary {
-  background:#2563EB; color:#fff; font-weight:600; border-radius:8px;
+  background:#2C5468; color:#fff; font-weight:600; border-radius:8px;
   padding:6px 14px; font-size:12px; transition:background-color .15s;
 }
-.toast-btn-primary:hover { background:#1D4ED8; }
+.toast-btn-primary:hover { background:#243F50; }
 
 /* Barra de desplazamiento fina y sin flechas */
 html { scrollbar-gutter:stable; }

@@ -158,7 +158,7 @@ function crearFila(d) {
     </td>
     <td class="px-5 text-slate-500 dark:text-slate-400" style="font-size:13px">${esc(d.fabricante || "?")}</td>
     <td class="px-5">${badgeConf}</td>
-    <td class="px-5 celda-visto whitespace-nowrap text-slate-500 dark:text-slate-400" style="font-size:13px"></td>
+    <td class="px-5 celda-visto text-slate-500 dark:text-slate-400" style="font-size:13px"></td>
     <td class="px-5">${btnAccion}</td>
     <td class="px-5">
       <button onclick="verPuertos('${esc(d.ip)}')" class="btn-action btn-neutral">
@@ -209,25 +209,24 @@ function setTrustFilter(valor) {
   $("trustMenu")?.classList.add("hidden");
 }
 
-// ── Fecha de primera detección ────────────────────────────────────────────
+// ── Tiempo desde la primera detección ─────────────────────────────────────
 function pintarFechas() {
   const locale = { en: "en-US", fr: "fr-FR" }[localStorage.getItem("lang")] || "es-CO";
-  const relativo = new Intl.RelativeTimeFormat(locale, { numeric: "auto" });
-  const hoy = new Date().setHours(0, 0, 0, 0);
+  const unidad = (n, unit) => new Intl.NumberFormat(locale, { style: "unit", unit, unitDisplay: "long" }).format(n);
   document.querySelectorAll(".dispositivo-row").forEach(fila => {
     const celda = fila.querySelector(".celda-visto");
     const segundos = Number(fila.dataset.visto);
     if (!celda) return;
     if (!segundos) { celda.textContent = "—"; return; }
-    const fecha = new Date(segundos * 1000);
-    const dias = Math.round((new Date(segundos * 1000).setHours(0, 0, 0, 0) - hoy) / 86400000);
-    // Hoy: la hora; la última semana: "hace 3 días"; antes: la fecha.
-    celda.textContent = dias === 0 ? `${relativo.format(0, "day")}, ${fecha.toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" })}`
-      : dias > -7 ? relativo.format(dias, "day")
-      : fecha.toLocaleDateString(locale, { day: "numeric", month: "short", year: "numeric" });
-    celda.title = fecha.toLocaleString(locale);
+    const minutos = Math.max(0, Math.floor((Date.now() / 1000 - segundos) / 60));
+    const partes = [[Math.floor(minutos / 1440), "day"], [Math.floor(minutos / 60) % 24, "hour"], [minutos % 60, "minute"]]
+      .filter(([n]) => n > 0)
+      .map(([n, u]) => unidad(n, u));
+    celda.textContent = partes.length ? t("agoTime").replace("{{t}}", partes.join(" ")) : t("justNow");
+    celda.title = new Date(segundos * 1000).toLocaleString(locale);
   });
 }
+setInterval(pintarFechas, 30000);
 
 // ── Ordenar por columna ───────────────────────────────────────────────────
 function leerOrden() {
@@ -287,14 +286,35 @@ const aplicarFiltros = () => {
   });
 };
 
+// El buscador vive en el lateral; en el móvil se muestra sobre la tabla.
+// Desde otras páginas, Enter lleva a Inicio con la búsqueda puesta.
+function prepararBuscador() {
+  const input = $("filtro-texto");
+  if (!input) return;
+  const hayTabla = !!$("tabla-dispositivos");
+  if (hayTabla) {
+    const movil = matchMedia("(max-width: 639px)");
+    const colocar = () => $(movil.matches ? "buscador-movil" : "buscador-lateral").appendChild(input.parentElement);
+    movil.addEventListener("change", colocar);
+    colocar();
+    input.value = new URLSearchParams(location.search).get("q") || "";
+    input.addEventListener("input", aplicarFiltros);
+    aplicarFiltros();
+  } else {
+    input.addEventListener("keydown", e => {
+      if (e.key === "Enter") location.href = "/?q=" + encodeURIComponent(input.value.trim());
+    });
+  }
+}
+
 document.addEventListener("DOMContentLoaded", () => {
   // Primer pintado con los datos que trae la página.
   const inicial = $("dispositivos-datos");
   if (inicial) actualizarTabla(JSON.parse(inicial.textContent));
   $("trustBtn")?.addEventListener("click", () => $("trustMenu")?.classList.toggle("hidden"));
-  $("filtro-texto")?.addEventListener("input", aplicarFiltros);
   document.querySelectorAll("th[data-orden]").forEach(th => th.addEventListener("click", () => ordenarPor(th.dataset.orden)));
   document.addEventListener("langchange", pintarFechas);
+  prepararBuscador();
 
   // ── Escaneo automático (solo donde está la tabla) ─────────────────────────
   if ($("tabla-dispositivos")) (async () => {

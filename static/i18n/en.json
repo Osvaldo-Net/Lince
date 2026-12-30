@@ -180,5 +180,8 @@
   "appriseOk": "Test notification sent",
   "appriseFail": "Could not send. Check the URLs",
   "appriseMissing": "Apprise is not installed on this server",
-  "firstSeen": "First seen"
+  "firstSeen": "First seen",
+  "searchDevice": "Search device...",
+  "agoTime": "{{t}} ago",
+  "justNow": "just now"
 }

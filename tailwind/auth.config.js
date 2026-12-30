@@ -6,8 +6,8 @@ module.exports = {
       colors: {
         dark1: "#0b0d12", dark2: "#11141b", dark3: "#1a1e28",
         brand: {
-          50: "#ECFEFF", 100: "#CFFAFE", 400: "#22D3EE",
-          500: "#06B6D4", 600: "#0891B2", 700: "#0E7490"
+          50: "#EAF2FA", 100: "#D6E4EE", 400: "#5E9AB2",
+          500: "#2C5468", 600: "#243F50", 700: "#1B3140"
         }
       },
       fontFamily: {

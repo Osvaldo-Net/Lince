@@ -1,5 +1,5 @@
 // Colores de estado apagados (cian de marca / rosa suave)
-const OK_COLOR   = '#0891B2';
+const OK_COLOR   = '#2C5468';
 const FAIL_COLOR = '#be4b5d';
 
 function toggleVer(inputId, eyeId, eyeOffId) {
