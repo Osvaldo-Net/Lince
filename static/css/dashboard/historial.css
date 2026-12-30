@@ -4,16 +4,16 @@
   transition:border-color .15s, box-shadow .15s; font-family:"Inter",sans-serif;
 }
 .pn-input::placeholder { color:#94a3b8; }
-.pn-input:focus { border-color:#3B82F6; box-shadow:0 0 0 3px rgba(59,130,246,.15); }
-.dark .pn-input { background:#0b0d12; border-color:#232838; color:#f1f5f9; }
+.pn-input:focus { border-color:#3F7A92; box-shadow:0 0 0 3px rgba(63,122,146,.15); }
+.dark .pn-input { background:#0E1A21; border-color:#24404E; color:#f1f5f9; }
 
 .pn-btn {
   display:inline-flex; align-items:center; justify-content:center; gap:6px; height:38px; padding:0 14px;
-  border-radius:10px; font-size:13.5px; font-weight:600; color:#fff; background:#2563EB;
+  border-radius:10px; font-size:13.5px; font-weight:600; color:#fff; background:#2C5468;
   transition:background-color .15s; flex-shrink:0;
 }
-.pn-btn:hover { background:#1D4ED8; }
+.pn-btn:hover { background:#243F50; }
 
 /* Tarjetas generadas por cargarHistorial() en historial.js */
 .hist-card { padding:12px 14px; border:1px solid #e5e7eb; border-radius:10px; }
-.dark .hist-card { border-color:#232838; }
+.dark .hist-card { border-color:#24404E; }

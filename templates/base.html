@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='css/fuentes.css') }}">
   <script>/* Antes de pintar, para que el modo oscuro no destelle al cambiar de página */
     try { if (localStorage.getItem("modoOscuro") === "true") document.documentElement.classList.add("dark"); } catch {}
+    try { if (localStorage.getItem("barraCompacta") === "true") document.documentElement.classList.add("sb-compacto"); } catch {}
   </script>
   {% block head %}{% endblock %}
   {# El CSS va ya compilado (tailwind/compilar.sh): generarlo en el navegador hacía parpadear cada página #}

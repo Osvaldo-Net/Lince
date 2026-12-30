@@ -1,52 +1,55 @@
 {% from "partials/_menu.html" import principal, preferencias, enlace %}
-{# _sidebar.html — Sidebar desktop, plano y minimalista #}
+{# _sidebar.html — Lateral de escritorio; se puede dejar solo con iconos #}
 
-<aside id="sidebar"
-  class="fixed top-0 left-0 h-full w-60 bg-dark1 dark:bg-dark2 border-r border-white/5 flex flex-col z-50 -translate-x-full sm:translate-x-0 transition-transform duration-300 overflow-hidden">
-
-  <!-- Logo -->
-  <div class="px-5 pt-5 pb-4 flex items-center gap-3">
-    <img src="{{ url_for('static', filename='lince-no-fondo.png') }}" alt="Lince" class="w-9 h-9 flex-shrink-0">
-    <div>
+<aside id="sidebar" class="-translate-x-full sm:translate-x-0">
+  <div class="sb-head">
+    <img src="{{ url_for('static', filename='lince-no-fondo.png') }}" alt="Lince" class="sb-logo">
+    <div class="sb-texto flex-1">
       <p class="font-display font-bold text-white leading-none" style="font-size:17px;letter-spacing:-.02em">Lince</p>
-      <p class="text-slate-500 leading-none mt-1.5" style="font-size:11px">v4.0.8</p>
+      <p class="sb-tenue leading-none mt-1.5" style="font-size:11px">v4.0.8</p>
     </div>
+    <button type="button" id="sb-plegar" class="sb-plegar" aria-label="Plegar menú"><i data-lucide="panel-left"></i></button>
   </div>
 
-  <!-- Nav -->
-  <nav class="flex-1 px-3 py-2 space-y-1 overflow-y-auto custom-scrollbar">
-
-    <button onclick="escanearAhora()" class="nav-item nav-scan mb-3">
-      <i data-lucide="radar"></i>
-      <span data-i18n="scan">Escanear</span>
-    </button>
-
-    {% for item in principal %}{{ enlace("nav-item", item, pagina) }}{% endfor %}
-    <p class="nav-section" data-i18n="sectionPrefs">Preferencias</p>
-    {% for item in preferencias %}{{ enlace("nav-item", item, pagina) }}{% endfor %}
-  </nav>
-
-  <!-- Bottom -->
-  <div class="px-3 pb-4 space-y-1">
-
-    <div class="mb-1 px-3 py-1.5 flex items-center justify-between">
-      <p id="horaActual-time" class="text-slate-300 tabular-nums leading-none font-medium" style="font-size:13px"></p>
-      <p id="horaActual-date" class="text-slate-500 tabular-nums leading-none" style="font-size:11px"></p>
+  <div class="sb-scroll custom-scrollbar">
+    {% if pagina != 'historial' %}
+    <div id="buscador-lateral" class="sb-buscar">
+      <div class="relative">
+        <i data-lucide="search" class="tb-icon"></i>
+        <input id="filtro-texto" type="search" data-i18n="searchDevice" placeholder="Buscar equipo..." aria-label="Buscar por MAC, IP o nombre" class="tb-input">
+      </div>
     </div>
+    <button type="button" id="sb-lupa" class="nav-item sb-lupa" aria-label="Buscar"><i data-lucide="search"></i></button>
+    {% endif %}
 
-    <a href="/perfil" class="nav-item group{% if pagina == 'perfil' %} active{% endif %}">
-      <div class="w-7 h-7 rounded-full bg-white/10 flex items-center justify-center flex-shrink-0">
-        <i data-lucide="user" class="text-white" style="width:14px;height:14px"></i>
-      </div>
-      <div class="flex-1 min-w-0">
-        <p id="sidebar-user-name" class="truncate font-semibold leading-none text-slate-100" style="font-size:13px">{{ nombre_usuario }}</p>
-        <p class="text-slate-500 leading-none mt-1 font-normal" style="font-size:11px" data-i18n="profileTitle">Perfil</p>
-      </div>
-    </a>
+    <nav class="space-y-1">
+      <button onclick="escanearAhora()" class="nav-item nav-scan">
+        <i data-lucide="radar"></i>
+        <span data-i18n="scan">Escanear</span>
+      </button>
+      {% for item in principal %}{{ enlace("nav-item", item, pagina) }}{% endfor %}
+    </nav>
 
-    <a href="/logout" class="nav-item nav-danger">
-      <i data-lucide="log-out"></i>
-      <span data-i18n="logout">Cerrar sesión</span>
+    <hr class="sb-linea">
+
+    <nav class="space-y-1">
+      {% for item in preferencias %}{{ enlace("nav-item", item, pagina) }}{% endfor %}
+      <a href="/logout" class="nav-item nav-danger"><i data-lucide="log-out"></i><span data-i18n="logout">Cerrar sesión</span></a>
+    </nav>
+  </div>
+
+  <div class="sb-pie">
+    <div class="sb-texto px-3 pb-2 flex items-center justify-between">
+      <p id="horaActual-time" class="tabular-nums leading-none font-medium text-slate-200" style="font-size:13px"></p>
+      <p id="horaActual-date" class="sb-tenue tabular-nums leading-none" style="font-size:11px"></p>
+    </div>
+    <hr class="sb-linea">
+    <a href="/perfil" class="nav-item{% if pagina == 'perfil' %} active{% endif %}">
+      <div class="sb-avatar"><i data-lucide="user"></i></div>
+      <div class="sb-texto flex-1 min-w-0">
+        <p id="sidebar-user-name" class="truncate font-semibold leading-none" style="font-size:13px">{{ nombre_usuario }}</p>
+        <p class="leading-none mt-1 font-normal opacity-60" style="font-size:11px" data-i18n="profileTitle">Perfil</p>
+      </div>
     </a>
   </div>
 </aside>

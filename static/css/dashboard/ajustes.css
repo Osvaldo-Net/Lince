@@ -4,17 +4,17 @@
   transition:border-color .15s, box-shadow .15s; font-family:"Inter",sans-serif;
 }
 .cfg-input::placeholder { color:#94a3b8; }
-.cfg-input:focus { border-color:#3B82F6; box-shadow:0 0 0 3px rgba(59,130,246,.15); }
-.dark .cfg-input { background:#0b0d12; border-color:#232838; color:#f1f5f9; }
+.cfg-input:focus { border-color:#3F7A92; box-shadow:0 0 0 3px rgba(63,122,146,.15); }
+.dark .cfg-input { background:#0E1A21; border-color:#24404E; color:#f1f5f9; }
 
 .cfg-chip {
   height:30px; padding:0 12px; border-radius:8px; font-size:13px; font-weight:500;
   background:transparent; border:1px solid #e5e7eb; color:#475569;
   transition:background-color .15s, border-color .15s, color .15s;
 }
-.cfg-chip:hover { background:#EFF6FF; border-color:#BFDBFE; color:#2563EB; }
-.dark .cfg-chip { border-color:#262b38; color:#94a3b8; }
-.dark .cfg-chip:hover { background:rgba(59,130,246,.1); border-color:rgba(59,130,246,.3); color:#60A5FA; }
+.cfg-chip:hover { background:#EAF2FA; border-color:#C3D9E4; color:#2C5468; }
+.dark .cfg-chip { border-color:#284655; color:#94a3b8; }
+.dark .cfg-chip:hover { background:rgba(63,122,146,.1); border-color:rgba(63,122,146,.3); color:#7DB4C9; }
 
 .cfg-label { display:block; font-size:13px; color:#64748b; margin-bottom:6px; }
 .dark .cfg-label { color:#94a3b8; }

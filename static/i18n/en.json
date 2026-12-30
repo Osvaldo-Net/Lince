@@ -36,9 +36,6 @@
   "trust_btn": "Trust",
   "untrust_btn": "Remove",
   "view_ports": "Ports",
-
-  "filterName": "Filter by name",
-  "filterMac": "Filter by MAC",
   "filterAll": "All",
   "filterTrusted": "Trusted",
   "filterUntrusted": "Untrusted",
@@ -182,5 +179,9 @@
   "appriseNotSet": "Enter at least one URL first",
   "appriseOk": "Test notification sent",
   "appriseFail": "Could not send. Check the URLs",
-  "appriseMissing": "Apprise is not installed on this server"
+  "appriseMissing": "Apprise is not installed on this server",
+  "firstSeen": "First seen",
+  "searchDevice": "Search device...",
+  "agoTime": "{{t}} ago",
+  "justNow": "just now"
 }

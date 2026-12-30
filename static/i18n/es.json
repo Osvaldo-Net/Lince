@@ -36,9 +36,6 @@
   "trust_btn": "Confiar",
   "untrust_btn": "Quitar",
   "view_ports": "Puertos",
-
-  "filterName": "Filtrar por nombre",
-  "filterMac": "Filtrar por MAC",
   "filterAll": "Todos",
   "filterTrusted": "Confiables",
   "filterUntrusted": "No confiables",
@@ -182,5 +179,9 @@
   "appriseNotSet": "Primero escribe al menos una URL",
   "appriseOk": "Notificación de prueba enviada",
   "appriseFail": "No se pudo enviar. Revisa las URL",
-  "appriseMissing": "Apprise no está instalado en este servidor"
+  "appriseMissing": "Apprise no está instalado en este servidor",
+  "firstSeen": "Visto desde",
+  "searchDevice": "Buscar equipo...",
+  "agoTime": "hace {{t}}",
+  "justNow": "hace un momento"
 }

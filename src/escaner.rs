@@ -13,6 +13,8 @@ pub struct Dispositivo {
     pub nombre: Option<String>,
     /// Elegido por el usuario; si falta, el navegador sugiere uno por fabricante.
     pub icono: Option<String>,
+    /// Primera detección, en segundos Unix.
+    pub visto_desde: i64,
 }
 
 #[derive(Default)]
@@ -125,7 +127,8 @@ async fn escanear(app: &Estado) -> Option<Vec<Dispositivo>> {
             avisar(app, &mac, &ip, &fab, ahora).await;
         }
         let icono = app.db.icono(&mac);
-        dispositivos.push(Dispositivo { ip, mac, fabricante: fab, confiable, nombre, icono });
+        let visto_desde = app.db.visto_desde(&mac, ahora).unwrap_or(ahora) as i64;
+        dispositivos.push(Dispositivo { ip, mac, fabricante: fab, confiable, nombre, icono, visto_desde });
     }
     Some(dispositivos)
 }

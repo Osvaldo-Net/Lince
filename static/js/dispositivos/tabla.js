@@ -132,6 +132,8 @@ function crearFila(d) {
   tr.className = "dev-row dispositivo-row transition-colors";
   tr.dataset.nombre    = (d.nombre || "").toLowerCase();
   tr.dataset.mac       = d.mac.toLowerCase();
+  tr.dataset.ip        = d.ip;
+  tr.dataset.visto     = d.visto_desde || "";
   tr.dataset.confianza = d.confiable ? "confiable" : "no-confiable";
   tr.dataset.fabricante = d.fabricante || "";
 
@@ -156,6 +158,7 @@ function crearFila(d) {
     </td>
     <td class="px-5 text-slate-500 dark:text-slate-400" style="font-size:13px">${esc(d.fabricante || "?")}</td>
     <td class="px-5">${badgeConf}</td>
+    <td class="px-5 celda-visto text-slate-500 dark:text-slate-400" style="font-size:13px"></td>
     <td class="px-5">${btnAccion}</td>
     <td class="px-5">
       <button onclick="verPuertos('${esc(d.ip)}')" class="btn-action btn-neutral">
@@ -175,6 +178,8 @@ function actualizarTabla(devs) {
   devs.forEach(d => frag.appendChild(crearFila(d)));
   tbody.replaceChildren(frag);
   if (typeof lucide !== "undefined") lucide.createIcons();
+  pintarFechas();
+  ordenarTabla();
   aplicarFiltros();
 }
 
@@ -204,25 +209,112 @@ function setTrustFilter(valor) {
   $("trustMenu")?.classList.add("hidden");
 }
 
-// ── Filtros texto ─────────────────────────────────────────────────────────
-const aplicarFiltros = () => {
-  const nombre = $("filtro-nombre")?.value.toLowerCase() || "";
-  const mac    = $("filtro-mac")?.value.toLowerCase()    || "";
+// ── Tiempo desde la primera detección ─────────────────────────────────────
+function pintarFechas() {
+  const locale = { en: "en-US", fr: "fr-FR" }[localStorage.getItem("lang")] || "es-CO";
+  const unidad = (n, unit) => new Intl.NumberFormat(locale, { style: "unit", unit, unitDisplay: "long" }).format(n);
   document.querySelectorAll(".dispositivo-row").forEach(fila => {
-    const ok = fila.dataset.nombre.includes(nombre)
-      && fila.dataset.mac.includes(mac)
-      && (!filtroConfianza || fila.dataset.confianza === filtroConfianza);
+    const celda = fila.querySelector(".celda-visto");
+    const segundos = Number(fila.dataset.visto);
+    if (!celda) return;
+    if (!segundos) { celda.textContent = "—"; return; }
+    const minutos = Math.max(0, Math.floor((Date.now() / 1000 - segundos) / 60));
+    const partes = [[Math.floor(minutos / 1440), "day"], [Math.floor(minutos / 60) % 24, "hour"], [minutos % 60, "minute"]]
+      .filter(([n]) => n > 0)
+      .map(([n, u]) => unidad(n, u));
+    celda.textContent = partes.length ? t("agoTime").replace("{{t}}", partes.join(" ")) : t("justNow");
+    celda.title = new Date(segundos * 1000).toLocaleString(locale);
+  });
+}
+setInterval(pintarFechas, 30000);
+
+// ── Ordenar por columna ───────────────────────────────────────────────────
+function leerOrden() {
+  try {
+    const o = JSON.parse(localStorage.getItem("ordenTabla"));
+    if (o?.col) return o;
+  } catch {}
+  return { col: "ip", sentido: 1 };
+}
+let _orden = leerOrden();
+
+// Las IP se comparan número a número: .9 va antes que .10.
+const claveIp = ip => ip.split(".").map(n => n.padStart(3, "0")).join(".");
+const VALOR_COLUMNA = {
+  ip:         f => claveIp(f.dataset.ip),
+  mac:        f => f.dataset.mac,
+  nombre:     f => f.dataset.nombre,
+  fabricante: f => f.dataset.fabricante.toLowerCase(),
+  confianza:  f => f.dataset.confianza,
+  visto:      f => f.dataset.visto.padStart(12, "0"),
+};
+
+function ordenarTabla() {
+  const tbody = $("tabla-dispositivos");
+  if (!tbody || _editandoNombre) return;
+  const valor = VALOR_COLUMNA[_orden.col] || VALOR_COLUMNA.ip;
+  const comparar = (a, b) => a.localeCompare(b, undefined, { sensitivity: "base" });
+  [...tbody.rows]
+    .sort((a, b) => {
+      const x = valor(a), y = valor(b);
+      // Los que no tienen el dato van al final en cualquier sentido.
+      if (!x !== !y) return x ? -1 : 1;
+      return comparar(x, y) * _orden.sentido || comparar(claveIp(a.dataset.ip), claveIp(b.dataset.ip));
+    })
+    .forEach(fila => tbody.appendChild(fila));
+  document.querySelectorAll("th[data-orden]").forEach(th => {
+    if (th.dataset.orden === _orden.col) th.setAttribute("aria-sort", _orden.sentido > 0 ? "ascending" : "descending");
+    else th.removeAttribute("aria-sort");
+  });
+}
+
+function ordenarPor(col) {
+  // En "visto desde" el primer clic enseña lo más reciente.
+  const inicial = col === "visto" ? -1 : 1;
+  _orden = { col, sentido: _orden.col === col ? -_orden.sentido : inicial };
+  try { localStorage.setItem("ordenTabla", JSON.stringify(_orden)); } catch {}
+  ordenarTabla();
+}
+
+// ── Buscador: nombre, IP o MAC ────────────────────────────────────────────
+const aplicarFiltros = () => {
+  const texto = $("filtro-texto")?.value.trim().toLowerCase() || "";
+  document.querySelectorAll(".dispositivo-row").forEach(fila => {
+    const coincide = [fila.dataset.nombre, fila.dataset.ip, fila.dataset.mac].some(v => v.includes(texto));
+    const ok = coincide && (!filtroConfianza || fila.dataset.confianza === filtroConfianza);
     fila.style.display = ok ? "" : "none";
   });
 };
+
+// El buscador vive en el lateral; en el móvil se muestra sobre la tabla.
+// Desde otras páginas, Enter lleva a Inicio con la búsqueda puesta.
+function prepararBuscador() {
+  const input = $("filtro-texto");
+  if (!input) return;
+  const hayTabla = !!$("tabla-dispositivos");
+  if (hayTabla) {
+    const movil = matchMedia("(max-width: 639px)");
+    const colocar = () => $(movil.matches ? "buscador-movil" : "buscador-lateral").appendChild(input.parentElement);
+    movil.addEventListener("change", colocar);
+    colocar();
+    input.value = new URLSearchParams(location.search).get("q") || "";
+    input.addEventListener("input", aplicarFiltros);
+    aplicarFiltros();
+  } else {
+    input.addEventListener("keydown", e => {
+      if (e.key === "Enter") location.href = "/?q=" + encodeURIComponent(input.value.trim());
+    });
+  }
+}
 
 document.addEventListener("DOMContentLoaded", () => {
   // Primer pintado con los datos que trae la página.
   const inicial = $("dispositivos-datos");
   if (inicial) actualizarTabla(JSON.parse(inicial.textContent));
   $("trustBtn")?.addEventListener("click", () => $("trustMenu")?.classList.toggle("hidden"));
-  $("filtro-nombre")?.addEventListener("input", aplicarFiltros);
-  $("filtro-mac")?.addEventListener("input",    aplicarFiltros);
+  document.querySelectorAll("th[data-orden]").forEach(th => th.addEventListener("click", () => ordenarPor(th.dataset.orden)));
+  document.addEventListener("langchange", pintarFechas);
+  prepararBuscador();
 
   // ── Escaneo automático (solo donde está la tabla) ─────────────────────────
   if ($("tabla-dispositivos")) (async () => {
