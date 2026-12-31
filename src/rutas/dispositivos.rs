@@ -46,7 +46,8 @@ pub async fn agregar(State(app): State<Estado>, Extension(s): Extension<Sesion>,
     app.db.agregar_confiable(&mac)?;
     // Solo se actualiza la caché; el siguiente ciclo refresca lo demás.
     app.escaner.modificar(&mac, |x| x.confiable = true);
-    ok(json!({ "success": true, "nombre": app.db.nombre(&mac) }))
+    let fabricante = escaner::fabricante(&app, &mac).await;
+    ok(json!({ "success": true, "nombre": app.db.nombre(&mac), "icono": app.db.icono(&mac), "fabricante": fabricante }))
 }
 
 pub async fn eliminar(State(app): State<Estado>, Extension(s): Extension<Sesion>, Json(d): Json<Value>) -> Respuesta {

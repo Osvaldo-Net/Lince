@@ -19,19 +19,51 @@ const TIPOS = {
 };
 const ICONO_GENERICO = "monitor-smartphone";
 
-// Sin icono elegido, se sugiere la marca según el fabricante de la MAC.
-function sugerirMarca(fabricante) {
+// Fabricantes sin logotipo pero que delatan el tipo de equipo.
+const TIPO_POR_FABRICANTE = [
+  ["impresora", /brother|canon|zebra|lexmark|ricoh|xerox/],
+  ["camara", /hikvision|dahua|axis communications|reolink|ezviz/],
+  ["consola", /nintendo/],
+  ["iot", /tuya|shelly|sonoff|itead/],
+  ["altavoz", /amazon/],
+  ["tv", /vizio|hisense|\btcl\b/],
+  ["wifi", /aruba|ruckus|engenius/],
+  ["switch", /juniper|extreme networks/],
+  ["router", /tenda|d-link|zyxel|arris|technicolor|sagemcom|\bzte\b|fiberhome|vantiva/],
+  ["movil", /oneplus|\boppo\b|vivo mobile|realme|honor device/],
+  ["pc", /giga-?byte|micro-star|asrock/],
+  ["servidor", /super ?micro/],
+];
+
+// Sin icono elegido, se sugiere según el fabricante de la MAC: la marca si
+// hay logotipo y, si no, el tipo de equipo. Si no se reconoce, el genérico.
+function sugerirIcono(fabricante) {
   const f = (fabricante || "").toLowerCase();
-  return Object.keys(MARCAS).find(id => MARCAS[id].patron && new RegExp(MARCAS[id].patron).test(f));
+  return Object.keys(MARCAS).find(id => MARCAS[id].patron && new RegExp(MARCAS[id].patron).test(f))
+    || TIPO_POR_FABRICANTE.find(([, patron]) => patron.test(f))?.[0];
 }
 
+// El color de marca se ajusta para que se lea sobre el fondo claro y el oscuro.
+function tonosMarca(color) {
+  const rgb = [1, 3, 5].map(n => parseInt(color.slice(n, n + 2), 16));
+  const luz = ([r, g, b]) => 0.299 * r + 0.587 * g + 0.114 * b;
+  const mezclar = (hacia, cuanto) => rgb.map(c => Math.round(c + (hacia - c) * cuanto));
+  const l = luz(rgb);
+  const dia = l > 170 ? mezclar(0, 1 - 170 / l) : rgb;
+  const noche = l < 150 ? mezclar(255, (150 - l) / (255 - l)) : rgb;
+  return `--dia:rgb(${dia});--noche:rgb(${noche})`;
+}
+
+// Logotipos que son una palabra: necesitan más tamaño para distinguirse.
+const MARCAS_ANCHAS = new Set(["samsung", "sony", "cisco", "netgear", "asus"]);
+
 function dibujoIcono(id) {
-  if (MARCAS[id]) return `<svg class="marca-logo" viewBox="0 0 24 24" fill="${MARCAS[id].color}" aria-hidden="true"><path d="${MARCAS[id].d}"/></svg>`;
+  if (MARCAS[id]) return `<svg class="marca-logo${MARCAS_ANCHAS.has(id) ? " marca-ancha" : ""}" viewBox="0 0 24 24" style="${tonosMarca(MARCAS[id].color)}" aria-hidden="true"><path d="${MARCAS[id].d}"/></svg>`;
   return `<i data-lucide="${TIPOS[id]?.[0] || ICONO_GENERICO}"></i>`;
 }
 
 function botonIcono(d) {
-  const id = d.icono || sugerirMarca(d.fabricante) || "";
+  const id = d.icono || sugerirIcono(d.fabricante) || "";
   const titulo = MARCAS[id]?.nombre || (TIPOS[id] ? txt(TIPOS[id][1], TIPOS[id][2]) : txt("chooseIcon", "Elegir icono"));
   return `<button type="button" class="dev-icon" data-icono-mac="${esc(d.mac)}" title="${esc(titulo)}" aria-label="${esc(txt("chooseIcon", "Elegir icono"))}">${dibujoIcono(id)}</button>`;
 }

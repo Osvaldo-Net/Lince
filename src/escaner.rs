@@ -42,8 +42,17 @@ pub fn mac_valida(mac: &str) -> bool {
         && partes.iter().all(|p| p.len() == 2 && p.bytes().all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f')))
 }
 
-async fn fabricante(app: &Estado, mac: &str) -> String {
-    let oui: String = mac.replace(':', "").chars().take(6).collect::<String>().to_uppercase();
+fn oui(mac: &str) -> String {
+    mac.replace(':', "").chars().take(6).collect::<String>().to_uppercase()
+}
+
+/// El fabricante ya consultado alguna vez, sin salir a internet.
+pub fn fabricante_guardado(app: &Estado, mac: &str) -> Option<String> {
+    app.db.fabricante(&oui(mac))
+}
+
+pub async fn fabricante(app: &Estado, mac: &str) -> String {
+    let oui = oui(mac);
     if let Some(f) = app.db.fabricante(&oui) {
         return f;
     }

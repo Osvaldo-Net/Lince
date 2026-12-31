@@ -11,7 +11,7 @@
         <div class="st-tabs" role="tablist">
           <button type="button" role="tab" class="st-tab" data-tab="red" data-i18n="tabNetwork">Red</button>
           <button type="button" role="tab" class="st-tab" data-tab="sesion" data-i18n="tabSession">Sesión</button>
-          <button type="button" role="tab" class="st-tab" data-tab="apariencia" data-i18n="tabAppearance">Apariencia</button>
+          <button type="button" role="tab" class="st-tab" data-tab="apariencia" data-i18n="tabAppearance">Apariencia e idioma</button>
         </div>
 
         <div data-panel="red">
@@ -77,6 +77,19 @@
         <div data-panel="apariencia" hidden>
         <section class="st-row">
           <div class="st-head">
+            <h2 data-i18n="theme">Tema</h2>
+            <p data-i18n="themeDesc">Se guarda en este navegador.</p>
+          </div>
+          <div class="card st-body">
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="fijarTema(false)" class="st-option" data-tema="false"><i data-lucide="sun" class="w-4 h-4"></i> <span data-i18n="themeLight">Claro</span></button>
+              <button type="button" onclick="fijarTema(true)" class="st-option" data-tema="true"><i data-lucide="moon" class="w-4 h-4"></i> <span data-i18n="themeDark">Oscuro</span></button>
+            </div>
+          </div>
+        </section>
+
+        <section class="st-row">
+          <div class="st-head">
             <h2 data-i18n="language">Idioma</h2>
             <p data-i18n="languageDesc">También se usa en las alertas.</p>
           </div>
@@ -85,19 +98,6 @@
               <button type="button" onclick="setLang('es')" class="st-option" data-lang="es"><span class="fi fi-es rounded-sm" style="width:18px;height:13px"></span> Español</button>
               <button type="button" onclick="setLang('en')" class="st-option" data-lang="en"><span class="fi fi-us rounded-sm" style="width:18px;height:13px"></span> English</button>
               <button type="button" onclick="setLang('fr')" class="st-option" data-lang="fr"><span class="fi fi-fr rounded-sm" style="width:18px;height:13px"></span> Français</button>
-            </div>
-          </div>
-        </section>
-
-        <section class="st-row">
-          <div class="st-head">
-            <h2 data-i18n="theme">Tema</h2>
-            <p data-i18n="themeDesc">Se guarda en este navegador.</p>
-          </div>
-          <div class="card st-body">
-            <div class="flex flex-wrap gap-2">
-              <button type="button" onclick="fijarTema(false)" class="st-option" data-tema="false"><i data-lucide="sun" class="w-4 h-4"></i> <span data-i18n="themeLight">Claro</span></button>
-              <button type="button" onclick="fijarTema(true)" class="st-option" data-tema="true"><i data-lucide="moon" class="w-4 h-4"></i> <span data-i18n="themeDark">Oscuro</span></button>
             </div>
           </div>
         </section>

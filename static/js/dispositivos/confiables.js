@@ -49,7 +49,7 @@ async function marcarConfiable(mac, confiable) {
       mostrarNotificacion(`✕ ${esc(data.message || t("error"))}`, "error");
       return false;
     }
-    if (confiable) agregarALista(mac, data.nombre); else itemConfiable(mac)?.remove();
+    if (confiable) agregarALista(mac, data.nombre, data); else itemConfiable(mac)?.remove();
     mostrarNotificacion(`✓ ${t(confiable ? "success" : "eliminado")}`, "success");
     await refrescarTabla();
     return true;
