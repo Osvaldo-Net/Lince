@@ -1,5 +1,5 @@
 //! Páginas HTML.
-use crate::{sesion::Sesion, vistas, Estado};
+use crate::{escaner, sesion::Sesion, vistas, Estado};
 use axum::{
     extract::{Extension, State},
     response::{IntoResponse, Redirect, Response},
@@ -34,14 +34,13 @@ pub async fn inicio(State(app): State<Estado>, Extension(s): Extension<Sesion>) 
 }
 
 pub async fn confiables(State(app): State<Estado>, Extension(s): Extension<Sesion>) -> Response {
-    let vistos = app.escaner.leer();
     let lista: Vec<serde_json::Value> = app
         .db
         .confiables_con_nombre()
         .unwrap_or_default()
         .into_iter()
         .map(|(mac, nombre)| {
-            let fabricante = vistos.iter().find(|d| d.mac == mac).map(|d| d.fabricante.clone());
+            let fabricante = escaner::fabricante_guardado(&app, &mac);
             let icono = app.db.icono(&mac);
             serde_json::json!({ "mac": mac, "nombre": nombre, "icono": icono, "fabricante": fabricante })
         })

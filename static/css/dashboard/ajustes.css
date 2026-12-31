@@ -20,3 +20,15 @@
 .dark .cfg-label { color:#94a3b8; }
 .cfg-title { font-size:15px; font-weight:600; letter-spacing:-.01em; }
 .cfg-hint  { font-size:12px; color:#94a3b8; }
+
+/* Servicios de Apprise: uno por línea */
+.ap-lista { display:grid; grid-template-columns:minmax(0,1fr); gap:8px; }
+.ap-lista li { display:flex; align-items:center; gap:10px; padding:8px 8px 8px 12px; border-radius:10px; border:1px solid #e5e7eb; }
+.dark .ap-lista li { border-color:#24404E; }
+.ap-tipo { flex-shrink:0; min-width:64px; text-align:center; padding:3px 8px; border-radius:7px; font-size:11px; font-weight:600; background:#EAF2FA; color:#243F50; }
+.dark .ap-tipo { background:#1E3947; color:#CFE0EA; }
+.ap-url { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:12px; color:#64748b; }
+.dark .ap-url { color:#9DB6C6; }
+.ap-quitar { flex-shrink:0; padding:6px; color:#94a3b8; }
+.ap-quitar:hover { color:#f43f5e; }
+.ap-quitar svg { width:16px; height:16px; }

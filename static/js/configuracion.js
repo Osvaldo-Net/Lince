@@ -5,7 +5,10 @@ const campo = id => document.getElementById(id);
 async function cargarConfig() {
   try {
     const data = await fetch("/api/configuracion").then(r => r.json());
-    if (campo("cfg-apprise"))   campo("cfg-apprise").value   = data.apprise_urls        || "";
+    if (campo("apprise-lista")) {
+      _servicios = (data.apprise_urls || "").split("\n").filter(Boolean);
+      pintarServicios();
+    }
     if (campo("cfg-intervalo")) campo("cfg-intervalo").value = data.intervalo_monitoreo || "120";
     if (campo("cfg-session"))   campo("cfg-session").value   = ((parseInt(data.session_timeout) || 28800) / 3600).toFixed(1);
   } catch {
@@ -60,21 +63,51 @@ function guardarConfig() {
   return enviarConfig(cambios);
 }
 
-const datosApprise = () => ({ apprise_urls: campo("cfg-apprise").value });
+// ── Notificaciones: cada servicio es una línea y se guarda al momento ──────
+// null = aún no se han cargado; así no se pisa lo guardado con una lista vacía.
+let _servicios = null;
 
-function guardarNotificaciones() { return enviarConfig(datosApprise()); }
+function pintarServicios() {
+  campo("apprise-lista").innerHTML = _servicios.map((url, i) => `
+    <li>
+      <span class="ap-tipo">${esc(url.split("://")[0])}</span>
+      <span class="ap-url font-mono" title="${esc(url)}">${esc(url)}</span>
+      <button type="button" class="ap-quitar" data-quitar="${i}" aria-label="${esc(t("appriseRemove"))}"><i data-lucide="trash-2"></i></button>
+    </li>`).join("");
+  campo("apprise-vacio").hidden = _servicios.length > 0;
+  lucide.createIcons();
+}
 
-// Guarda lo escrito y lanza la prueba del canal.
-async function probarCanal(datos, url) {
-  const guardado = await postJSON("/api/configuracion", datos).catch(() => null);
-  if (!guardado?.success) return mostrarNotificacion(`✕ ${t("cfgError")}`, "error");
-  const res = await postJSON(url, {}).catch(() => null);
+async function guardarServicios(lista) {
+  if (!await enviarConfig({ apprise_urls: lista.join("\n") })) return false;
+  _servicios = lista;
+  pintarServicios();
+  return true;
+}
+
+function prepararServicios() {
+  campo("form-apprise")?.addEventListener("submit", async e => {
+    e.preventDefault();
+    const entrada = campo("apprise-nueva");
+    const url = entrada.value.trim();
+    if (!url || _servicios === null) return;
+    if (!/^[^\s]+:\/\/[^\s]*$/.test(url) || _servicios.length >= 10) {
+      return mostrarNotificacion(`✕ ${t("appriseInvalid")}`, "error");
+    }
+    if (await guardarServicios([..._servicios.filter(u => u !== url), url])) entrada.value = "";
+  });
+  campo("apprise-lista")?.addEventListener("click", e => {
+    const boton = e.target.closest("[data-quitar]");
+    if (boton) guardarServicios(_servicios.filter((_, i) => i !== Number(boton.dataset.quitar)));
+  });
+}
+
+async function testApprise() {
+  const res = await postJSON("/api/apprise/test", {}).catch(() => null);
   // El backend devuelve una clave (message_key) para traducir según el idioma activo.
   const texto = res?.message_key ? t(res.message_key) : t("cfgError");
   mostrarNotificacion(res?.success ? `✓ ${texto}` : `✕ ${texto}`, res?.success ? "success" : "error");
 }
-
-const testApprise = () => probarCanal(datosApprise(), "/api/apprise/test");
 
 function setIntervalo(val) { campo("cfg-intervalo").value = val; }
 
@@ -97,6 +130,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }));
   window.addEventListener("hashchange", mostrarPestana);
   mostrarPestana();
+  prepararServicios();
   cargarConfig();
   cargarInterfaces();
 });
